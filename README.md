@@ -46,4 +46,4 @@ The app is a Progressive Web App: `manifest.webmanifest` + `sw.js` cache every f
    - **Android (Chrome):** ⋮ menu → *Install app* / *Add to Home screen*
 3. Launch it from the home screen. It opens full-screen and works offline.
 
-When you change any file, bump `VERSION` in `sw.js` so phones pick up the update.
+Online, the app always loads the latest files; the cache is only used offline. Bump `VERSION` in `sw.js` when you add or remove files.

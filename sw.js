@@ -1,5 +1,9 @@
-/* Offline support: caches every app file on first visit. Bump VERSION whenever you change any file. */
-const VERSION = "taxlocale-v2";
+/* Offline support.
+ * Online: always fetch the latest files from the network (so updates show immediately) and refresh the cache.
+ * Offline: serve the cached copy.
+ * Bump VERSION whenever the file list changes.
+ */
+const VERSION = "taxlocale-v3";
 const FILES = [
   "./", "./index.html", "./manifest.webmanifest", "./css/styles.css",
   "./js/app.js", "./js/data/countries.js", "./js/data/lessons.js",
@@ -8,7 +12,10 @@ const FILES = [
 ];
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  // cache: "reload" bypasses the browser's HTTP cache so we never store stale copies
+  e.waitUntil(caches.open(VERSION)
+    .then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" }))))
+    .then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", e => {
@@ -17,14 +24,15 @@ self.addEventListener("activate", e => {
     .then(() => self.clients.claim()));
 });
 
-// Cache first (works offline); refresh the cache in the background when online.
+// Network first, falling back to cache when offline.
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return;
-  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(cached => {
-    const network = fetch(e.request).then(res => {
-      if (res.ok) caches.open(VERSION).then(c => c.put(e.request, res.clone()));
-      return res;
-    }).catch(() => cached);
-    return cached || network;
-  }));
+  e.respondWith(
+    fetch(e.request, { cache: "no-cache" })
+      .then(res => {
+        if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(e.request, copy)); }
+        return res;
+      })
+      .catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match("./index.html")))
+  );
 });
