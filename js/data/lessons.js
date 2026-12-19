@@ -1,0 +1,304 @@
+/* Learning modules — written for product managers and engineers building localized apps. */
+window.LESSONS = [
+  {
+    id: "indirect-tax-101", icon: "🧾", minutes: 6,
+    title: "Indirect tax 101: VAT, GST & sales tax",
+    summary: "How consumption taxes work and why VAT systems need input-credit tracking.",
+    sections: [
+      { h: "Three families of consumption tax", html: `
+        <p>Most countries tax consumption with one of three models:</p>
+        <ul>
+          <li><b>VAT (Value Added Tax)</b>: charged at every stage of the supply chain. Businesses deduct the VAT they paid (<i>input tax</i>) from the VAT they charged (<i>output tax</i>). Used in 170+ countries, including the whole EU.</li>
+          <li><b>GST (Goods and Services Tax)</b>: the same mechanism as VAT under another name (India, Australia, Singapore, Canada).</li>
+          <li><b>Sales tax</b>: charged only once, at the final sale to the consumer. The main example is the US, where it is set by states and localities.</li>
+        </ul>` },
+      { h: "Worked example: the VAT credit chain (20%)", html: `
+        <table class="mini">
+          <tr><th>Stage</th><th>Sells for (net)</th><th>VAT charged</th><th>VAT credit</th><th>Pays to state</th></tr>
+          <tr><td>Farmer → Miller</td><td>100</td><td>20</td><td>0</td><td>20</td></tr>
+          <tr><td>Miller → Baker</td><td>150</td><td>30</td><td>20</td><td>10</td></tr>
+          <tr><td>Baker → Consumer</td><td>200</td><td>40</td><td>30</td><td>10</td></tr>
+          <tr><td colspan="4"><b>Total collected by the state</b></td><td><b>40</b></td></tr>
+        </table>
+        <p>The state collects 20% of the final price (40), split along the chain. To claim its credit, each business needs a <b>valid invoice</b>. That is why governments care so much about invoices.</p>` },
+      { h: "Why this matters for software", html: `
+        <p>Your app must record, per line: the net amount, the tax rate/category, the tax amount, and the parties' tax IDs. Purchase-side software must capture input VAT so customers can reclaim it. Sales-tax systems instead need precise <b>location</b> and <b>product taxability</b> data.</p>` }
+    ],
+    takeaways: ["VAT and GST are multi-stage taxes with input credits; sales tax is single-stage.", "Invoices are the legal basis for reclaiming tax.", "Store tax per line: base, category, rate, amount."],
+    quiz: [
+      { q: "In a VAT system, what can a business deduct from the VAT it charges customers?", options: ["Corporate income tax", "VAT paid on its own purchases (input tax)", "Payroll taxes", "Nothing"], answer: 1, explain: "The input-credit mechanism means each business only remits tax on the value it adds." },
+      { q: "Which country uses a state-level sales tax instead of a VAT?", options: ["Germany", "Australia", "United States", "Japan"], answer: 2, explain: "The US has no federal VAT; 45 states plus DC levy sales tax." },
+      { q: "GST in India, Australia and Singapore is essentially…", options: ["A tariff on imports", "A VAT-style multi-stage tax", "An income tax", "A payroll tax"], answer: 1, explain: "GST works like VAT, with input credits." }
+    ]
+  },
+  {
+    id: "rates-place-of-supply", icon: "📍", minutes: 7,
+    title: "Rates, exemptions, reverse charge & place of supply",
+    summary: "Standard vs reduced vs zero vs exempt, and how to decide WHERE a sale is taxed.",
+    sections: [
+      { h: "Rate categories", html: `
+        <ul>
+          <li><b>Standard rate</b>: applies by default (e.g. 19% in Germany).</li>
+          <li><b>Reduced rates</b>: for essentials such as food and books (e.g. 7% in Germany).</li>
+          <li><b>Zero-rated</b>: taxed at 0%, and the seller <i>can still reclaim</i> input tax (exports, for example).</li>
+          <li><b>Exempt</b>: no VAT is charged and the seller <i>cannot reclaim</i> input tax (financial services, for example).</li>
+          <li><b>Out of scope</b>: not a supply for VAT purposes at all.</li>
+        </ul>
+        <p class="callout">Zero-rated and exempt both show 0 on the invoice but have different accounting effects. Model them as different <b>tax categories</b>, not just "rate = 0". EN 16931 uses category codes such as S, Z, E, AE (reverse charge), K (intra-EU) and G (export).</p>` },
+      { h: "Place of supply", html: `
+        <p>Before applying a rate, the tax engine decides <b>which country (or state) gets the tax</b>. Typical rules:</p>
+        <ul>
+          <li><b>Goods</b>: usually where the goods are delivered or shipped from.</li>
+          <li><b>B2B services</b>: usually where the <i>customer</i> is established.</li>
+          <li><b>B2C digital services</b>: where the <i>consumer</i> lives (in the EU, declared via the OSS scheme).</li>
+        </ul>
+        <p>In India, place of supply also decides between CGST+SGST (same state) and IGST (different states). In Canada it picks GST, HST or GST+QST.</p>` },
+      { h: "Reverse charge", html: `
+        <p>In many cross-border B2B sales the <b>buyer</b> accounts for the VAT instead of the seller. The invoice shows no VAT, plus a legal mention such as <i>"Reverse charge"</i> or <i>"Autoliquidation"</i>. Your app must validate the buyer's VAT ID (e.g. via the EU VIES service) before applying it.</p>` },
+      { h: "Effective dating", html: `<p>Rates change: India in 2025, Nova Scotia in 2025, Singapore in 2024. Store rates with <code>valid_from</code> / <code>valid_to</code>, and calculate based on the <b>tax point date</b> (date of supply), not "today".</p>` }
+    ],
+    takeaways: ["Zero-rated ≠ exempt: model tax categories, not just rates.", "Place-of-supply rules come before rate lookup.", "Reverse charge requires validated buyer tax IDs and legal wording.", "Always effective-date your rates."],
+    quiz: [
+      { q: "What is the key difference between zero-rated and exempt supplies?", options: ["There is none", "Zero-rated allows input tax recovery; exempt does not", "Exempt allows input tax recovery; zero-rated does not", "Zero-rated is only for services"], answer: 1, explain: "Both show 0 tax on the invoice, but only zero-rated supplies keep the right to deduct input VAT." },
+      { q: "Under reverse charge, who accounts for the VAT?", options: ["The seller", "The buyer", "The bank", "The logistics provider"], answer: 1, explain: "The buyer self-assesses the VAT. The invoice shows no VAT, plus a reverse-charge mention." },
+      { q: "Which date should normally decide the VAT rate on an invoice?", options: ["The date the invoice is printed", "Today's date", "The tax point / date of supply", "The payment due date"], answer: 2, explain: "Use effective-dated rates keyed on the tax point." }
+    ]
+  },
+  {
+    id: "invoice-legal-document", icon: "📄", minutes: 5,
+    title: "The invoice as a legal document",
+    summary: "Mandatory fields, numbering, credit notes and why you can never just edit an invoice.",
+    sections: [
+      { h: "Mandatory content", html: `
+        <p>Most VAT countries require at least: issue date, a <b>unique sequential number</b>, supplier and customer names and addresses, tax IDs, a description of goods/services, quantity, date of supply, net amount per rate, the rate, the tax amount, and legal mentions for exemptions or reverse charge.</p>
+        <p>Many countries add their own: HSN codes (India), SIREN (France), Codice Destinatario (Italy), a QR code (Saudi Arabia, Spain, India), the T-number (Japan).</p>` },
+      { h: "Numbering rules", html: `
+        <ul>
+          <li>Numbers must be <b>unique and sequential</b>. Many authorities treat gaps as a red flag.</li>
+          <li>You may use several <b>series</b> (e.g. per branch or document type), but each must be continuous.</li>
+          <li>Some countries reset per fiscal year (India: max 16 characters, unique per FY).</li>
+          <li>Generate numbers <b>at issuance</b>, transactionally. A draft has no legal number.</li>
+        </ul>` },
+      { h: "Corrections = new documents", html: `
+        <p>A legal invoice is immutable once issued. To fix one you issue a <b>credit note</b> (or a "red-letter fapiao" in China, a cancellation in Mexico) that references the original. Your data model should link documents, never overwrite them.</p>` },
+      { h: "Language & retention", html: `<p>Some countries require the local language (Arabic in Saudi Arabia, French in Quebec). Retention periods range from about 4 to over 10 years, and archives must stay readable, intact and authentic for all of that time.</p>` }
+    ],
+    takeaways: ["Sequential, gap-free numbering per series, assigned at issuance.", "Issued invoices are immutable: correct with credit notes.", "Each country adds mandatory fields: drive templates from configuration."],
+    quiz: [
+      { q: "A customer spots a wrong price on an issued invoice. What is the compliant fix?", options: ["Edit the invoice in the database", "Delete it and reuse the number", "Issue a credit note referencing it, then a new invoice", "Ignore it"], answer: 2, explain: "Issued invoices are immutable. Corrections are separate linked documents." },
+      { q: "When should a legal invoice number be assigned?", options: ["When a draft is created", "At final issuance, transactionally", "At month end", "When paid"], answer: 1, explain: "Assigning numbers to drafts creates gaps when drafts are deleted." },
+      { q: "Which is a typical India-specific invoice field?", options: ["SIREN", "HSN/SAC code", "Codice Destinatario", "T-number"], answer: 1, explain: "HSN (goods) / SAC (services) classification codes are required on Indian GST invoices." }
+    ]
+  },
+  {
+    id: "einvoicing-models", icon: "⚡", minutes: 8,
+    title: "E-invoicing & continuous transaction controls (CTC)",
+    summary: "Post-audit vs clearance vs real-time reporting, Peppol and the formats you'll meet.",
+    sections: [
+      { h: "A PDF is not an e-invoice", html: `<p>An <b>e-invoice</b> is a <i>structured</i> machine-readable document (XML/JSON) that follows a defined standard. A PDF sent by email is just an electronic picture of an invoice. Germany, France, Poland and others now require the structured kind.</p>` },
+      { h: "The main models", html: `
+        <ul>
+          <li><b>Post-audit</b>: parties exchange e-invoices directly. The authority audits later (Germany, Australia).</li>
+          <li><b>Clearance</b>: the invoice must be validated or stamped by the tax authority (or an accredited provider) <i>before</i> it is legally valid (Italy SdI, Mexico CFDI, Brazil NF-e, Poland KSeF, India IRP, Saudi Arabia FATOORA).</li>
+          <li><b>Real-time reporting</b>: invoices are exchanged freely but data is reported to the authority within hours or days (Spain SII, Saudi B2C, Hungary).</li>
+          <li><b>Decentralised CTC / 5-corner</b>: Peppol exchange where service providers also send tax data to the authority (France, UAE, Singapore, Belgium from 2028).</li>
+        </ul>` },
+      { h: "Peppol: 4 corners and 5 corners", html: `
+        <p><b>Peppol</b> is an international network. The sender (corner 1) gives the invoice to its Access Point (2), which delivers it to the receiver's Access Point (3), which hands it to the receiver (4). In the <b>5-corner</b> model, the Access Points also report to the tax authority (5).</p>
+        <div class="diagram">C1 Seller ➜ C2 Access Point ➜ C3 Access Point ➜ C4 Buyer<br><span>⤷ C5 Tax authority (5-corner)</span></div>` },
+      { h: "Formats you'll meet", html: `
+        <ul>
+          <li><b>EN 16931</b>: the EU semantic standard, expressed as <b>UBL 2.1</b> or <b>UN/CEFACT CII</b>.</li>
+          <li><b>Peppol BIS 3.0 / PINT</b>: Peppol profiles (PINT AE, PINT SG, JP PINT, PINT A-NZ).</li>
+          <li><b>Hybrid</b>: Factur-X / ZUGFeRD is a PDF/A-3 with an XML file embedded inside.</li>
+          <li><b>National</b>: FatturaPA, CFDI, NF-e, FA(3), GST INV-01 JSON.</li>
+        </ul>` },
+      { h: "Architecture implications", html: `<p>Clearance makes invoicing <b>asynchronous and failure-prone</b>: model statuses (draft → submitted → accepted/rejected → cancelled), retry safely with idempotency keys, plan for authority downtime (offline/contingency modes), and store the authority's response (UUID, IRN, KSeF number, stamp) as part of the legal record.</p>` }
+    ],
+    takeaways: ["Structured data, not PDFs.", "Clearance = no valid invoice without authority approval.", "Peppol is spreading worldwide; 5-corner adds tax reporting.", "Design invoicing as an async state machine."],
+    quiz: [
+      { q: "In a clearance model, when is an invoice legally valid?", options: ["When emailed", "When the buyer pays", "After validation by the tax authority / accredited provider", "At month end"], answer: 2, explain: "Clearance countries such as Italy, Mexico and Poland require pre-approval." },
+      { q: "What is corner 5 in the Peppol 5-corner model?", options: ["The buyer's bank", "The tax authority", "A second buyer", "The printer"], answer: 1, explain: "Access Points report invoice data to the tax authority." },
+      { q: "Factur-X / ZUGFeRD is…", options: ["A pure JSON format", "A PDF/A-3 with embedded structured XML", "A Peppol access point", "A tax ID"], answer: 1, explain: "Hybrid formats are human-readable PDFs with machine-readable XML inside." },
+      { q: "Which country uses CFDI?", options: ["Brazil", "Mexico", "Spain", "Chile"], answer: 1, explain: "CFDI 4.0 is stamped by a PAC for SAT in Mexico." }
+    ]
+  },
+  {
+    id: "digital-reporting", icon: "📊", minutes: 5,
+    title: "Digital reporting: SAF-T, MTD, SII & e-ledgers",
+    summary: "Beyond invoices: authorities increasingly want your ledgers and returns in digital form.",
+    sections: [
+      { h: "Periodic returns", html: `<p>Every VAT country requires periodic returns (monthly, quarterly or annual) summarising output and input tax. More and more of them must be filed through <b>APIs</b> or as structured files, for example UK MTD, Poland JPK_V7 and India GSTR.</p>` },
+      { h: "SAF-T", html: `<p>The <b>Standard Audit File for Tax</b> (OECD) is an XML export of your accounting data: general ledger, customers, suppliers, invoices and payments. Versions are used in Portugal, Poland (JPK), Norway, Romania and other countries, and France has its own FEC file. Your ERP must be able to generate it on request.</p>` },
+      { h: "Real-time and near-real-time", html: `<p>Spain's SII requires invoice records within 4 days. Some countries pre-fill VAT returns from e-invoice data (Italy). The trend is that <b>the authority already knows your numbers</b>, so data quality and reconciliation are critical.</p>` }
+    ],
+    takeaways: ["Expect API-based filing.", "Keep ledgers exportable to SAF-T-like formats.", "Reconcile e-invoice data with returns automatically."],
+    quiz: [
+      { q: "What does SAF-T stand for?", options: ["Secure API For Taxes", "Standard Audit File for Tax", "Sales And Fiscal Tracking", "Simplified Accounting For Traders"], answer: 1, explain: "An OECD standard XML export of accounting data." },
+      { q: "UK 'Making Tax Digital' requires…", options: ["Paper returns", "Digital records and filing via compatible software/APIs", "Clearance of every invoice", "Peppol for B2C"], answer: 1, explain: "MTD requires digital records and API filing, with 'digital links'." }
+    ]
+  },
+  {
+    id: "rounding-money", icon: "🔢", minutes: 6,
+    title: "Money, precision & rounding",
+    summary: "Why a one-cent difference can make an invoice non-compliant, and how to avoid it.",
+    sections: [
+      { h: "Never use floating point for money", html: `<p><code>0.1 + 0.2 = 0.30000000000000004</code>. Store amounts as integers in <b>minor units</b> (cents) or use a decimal type. Keep unrounded intermediate values only where the rules allow it.</p>` },
+      { h: "Currency decimals differ", html: `
+        <ul>
+          <li><b>0 decimals</b>: JPY, KRW, CLP</li>
+          <li><b>2 decimals</b>: EUR, USD, INR (most currencies)</li>
+          <li><b>3 decimals</b>: KWD, BHD, OMR, JOD</li>
+        </ul>
+        <p>Use ISO 4217 data (e.g. <code>Intl.NumberFormat(…).resolvedOptions().maximumFractionDigits</code>) instead of hardcoding 2.</p>` },
+      { h: "Per-line vs per-invoice rounding", html: `
+        <p>Rounding the tax on each line and then summing can give a different total than rounding once on the invoice total. Countries prescribe or prefer one method. <b>Japan's Qualified Invoice System</b>, for example, requires rounding <b>once per tax rate per invoice</b>. Try it yourself in the <a href="#/labs">Rounding Lab</a>.</p>` },
+      { h: "Tax-inclusive pricing", html: `<p>B2C prices often must include tax (EU, Australia, Singapore, Japan). Calculating backwards (<code>net = gross / (1 + rate)</code>) introduces rounding differences, so decide which value is the "source of truth" and keep it.</p>` },
+      { h: "Rounding modes", html: `<p>Most tax authorities use commercial rounding (half away from zero). Banker's rounding (half to even), the default in some languages and databases, can produce non-compliant results. Make the mode explicit.</p>` }
+    ],
+    takeaways: ["Integers or decimals for money, never floats.", "Currency decimals come from ISO 4217 data.", "Rounding method (line vs total) is a country rule.", "Be explicit about rounding mode."],
+    quiz: [
+      { q: "How many decimals does the Japanese yen use?", options: ["0", "2", "3", "4"], answer: 0, explain: "JPY has no minor unit in practice: ¥1,234." },
+      { q: "Japan's Qualified Invoice System requires consumption tax to be rounded…", options: ["Per line", "Once per tax rate per invoice", "Never", "Per item unit"], answer: 1, explain: "Round once per rate on each qualified invoice." },
+      { q: "Which currency has 3 decimal places?", options: ["EUR", "KWD", "JPY", "GBP"], answer: 1, explain: "Kuwaiti dinar (also BHD, OMR, JOD)." }
+    ]
+  },
+  {
+    id: "locale-formats", icon: "🌐", minutes: 6,
+    title: "Locale formats: numbers, dates, calendars, RTL",
+    summary: "The formatting layer of localization, and how to stop hardcoding it.",
+    sections: [
+      { h: "Numbers", html: `
+        <ul>
+          <li>en-US: 1,234,567.89 · de-DE: 1.234.567,89 · fr-FR: 1 234 567,89 (narrow no-break space)</li>
+          <li>en-IN: 12,34,567.89 (lakh grouping) · de-CH: 1’234’567.89</li>
+          <li>ar-SA may use Arabic-Indic digits: ١٬٢٣٤٬٥٦٧٫٨٩</li>
+        </ul>
+        <p>Always format with <code>Intl.NumberFormat</code> / CLDR, and parse user input according to the locale.</p>` },
+      { h: "Dates & calendars", html: `
+        <p>03/04/2026 means March 4 in the US but 3 April in the UK. Exchange dates in <b>ISO 8601</b> (2026-04-03) and format them only for display. Some markets use other calendars: Hijri/Umm al-Qura (Saudi Arabia), Japanese era (Reiwa), Buddhist (Thailand), Persian (Iran).</p>
+        <p>Fiscal years differ: India and Japan (often) April–March, Australia July–June, UK personal tax year 6 April.</p>` },
+      { h: "Text direction, names, addresses", html: `<p>Arabic and Hebrew are right-to-left. Use logical CSS properties (<code>margin-inline-start</code>) and <code>dir="rtl"</code>. Name order and address formats vary (Japan: family name first; addresses from largest to smallest unit). Don't force "First / Last name" or a US-style state field.</p>` }
+    ],
+    takeaways: ["Use Intl/CLDR, never hand-rolled formats.", "ISO 8601 for storage & APIs.", "Support alternative calendars and fiscal years.", "Design for RTL from day one."],
+    quiz: [
+      { q: "How is 1234567.89 formatted in India (en-IN)?", options: ["1,234,567.89", "12,34,567.89", "1.234.567,89", "1 234 567,89"], answer: 1, explain: "Indian numbering uses lakh/crore grouping." },
+      { q: "Best practice for dates in APIs and storage?", options: ["MM/DD/YYYY", "DD.MM.YYYY", "ISO 8601 (YYYY-MM-DD)", "Unix timestamps as strings in local time"], answer: 2, explain: "Store in ISO 8601 or UTC, format for display only." },
+      { q: "Australia's financial year runs…", options: ["Jan–Dec", "Apr–Mar", "Jul–Jun", "Oct–Sep"], answer: 2, explain: "1 July – 30 June." }
+    ]
+  },
+  {
+    id: "privacy-residency", icon: "🔒", minutes: 5,
+    title: "Data privacy, residency & retention conflicts",
+    summary: "GDPR, LGPD, PIPL, DPDP and what happens when 'right to erasure' meets '10-year retention'.",
+    sections: [
+      { h: "The main laws", html: `
+        <ul>
+          <li><b>EU/EEA</b>: GDPR · <b>UK</b>: UK GDPR + DPA 2018</li>
+          <li><b>Brazil</b>: LGPD · <b>India</b>: DPDP Act 2023</li>
+          <li><b>China</b>: PIPL + Data Security Law (strict cross-border transfer rules)</li>
+          <li><b>Saudi Arabia / UAE</b>: PDPL · <b>Japan</b>: APPI · <b>Singapore</b>: PDPA</li>
+          <li><b>US</b>: state laws (CCPA/CPRA and others)</li>
+        </ul>` },
+      { h: "Retention vs erasure", html: `<p>A customer may ask you to delete their data, but tax law may oblige you to keep invoices for 6–10 years. Legal obligations usually override erasure. <b>Restrict</b> the data instead: lock it, limit access, and delete it automatically when retention expires. Build retention policies per country and document type.</p>` },
+      { h: "Data residency", html: `<p>Some regimes require data to be stored or processed locally (China in particular; some sectors elsewhere). Tax archives sometimes must be accessible to the authority on request, and some countries require approval to store them abroad. Choose your hosting regions with this in mind.</p>` }
+    ],
+    takeaways: ["Tax retention usually overrides erasure: restrict, then delete on expiry.", "Retention periods differ by country.", "Check data-residency rules before choosing cloud regions."],
+    quiz: [
+      { q: "A German customer requests erasure, but their invoices are 3 years old. What should you do?", options: ["Delete everything immediately", "Keep invoices under restricted access until retention expires", "Ignore the request", "Move the data to another country"], answer: 1, explain: "Legal retention obligations override erasure. Restrict access and delete when retention ends." },
+      { q: "Which country's regime is best known for strict data-localization and cross-border transfer rules?", options: ["Australia", "China", "Canada", "Belgium"], answer: 1, explain: "PIPL, the DSL and the CSL impose security assessments or standard contracts for transfers." }
+    ]
+  },
+  {
+    id: "architecture", icon: "🏗️", minutes: 7,
+    title: "Architecting a localizable tax & invoicing system",
+    summary: "Patterns that let you add a new country without rewriting your app.",
+    sections: [
+      { h: "Core principles", html: `
+        <ol>
+          <li><b>Separate the tax engine</b> from business logic. Input: parties, addresses, items, dates. Output: tax lines.</li>
+          <li><b>Rules as data</b>: rates, categories, thresholds and mandatory fields live in effective-dated configuration, not code.</li>
+          <li><b>Country packs / adapters</b>: one module per country (formats, numbering, e-invoicing connector, templates) behind a common interface.</li>
+          <li><b>Canonical invoice model</b> close to EN 16931 / UBL, mapped to national formats at the edge.</li>
+          <li><b>Immutable documents + audit trail</b>: append-only history, linked credit notes, hash chains where required.</li>
+          <li><b>Async integration</b>: queues, retries, idempotency keys, status callbacks and contingency modes.</li>
+        </ol>` },
+      { h: "Build vs buy", html: `<p>For US sales tax, multi-country e-invoicing and Peppol, specialised providers (tax engines, Access Points, PACs, PAs, ASPs) are often mandatory or far cheaper than building your own. Keep your canonical model and adapters, and treat providers as plug-ins.</p>` },
+      { h: "Testing & go-live", html: `
+        <ul>
+          <li>Use official validators and sandboxes (KoSIT, SdI test, ZATCA sandbox, KSeF test environment).</li>
+          <li>Build golden-file tests per country: input → expected XML.</li>
+          <li>Run country features behind flags, and monitor rejection rates after go-live.</li>
+          <li>Subscribe to regulatory updates. This page goes out of date quickly.</li>
+        </ul>` }
+    ],
+    takeaways: ["Tax engine + rules-as-data + country adapters.", "Canonical model mapped to local formats.", "Immutable, auditable, async.", "Validate with official tools; monitor change."],
+    quiz: [
+      { q: "Where should VAT rates and thresholds ideally live?", options: ["Hardcoded constants", "Effective-dated configuration/data", "In the UI", "In the PDF template"], answer: 1, explain: "Rates change. Store them as effective-dated data." },
+      { q: "Why use an idempotency key when submitting to a clearance platform?", options: ["To encrypt data", "To avoid duplicate invoices when retrying after timeouts", "To compress XML", "It is required by GDPR"], answer: 1, explain: "Retries after network errors must not create duplicates." }
+    ]
+  }
+];
+
+window.GLOSSARY = [
+  { term: "VAT", def: "Value Added Tax: a multi-stage consumption tax in which businesses deduct input tax from output tax." },
+  { term: "GST", def: "Goods and Services Tax: a VAT-style tax used in India, Australia, Singapore, Canada and elsewhere." },
+  { term: "Sales tax", def: "A single-stage tax charged at the final sale to the consumer (e.g. US states)." },
+  { term: "Input tax", def: "VAT/GST paid on purchases, which a business can usually reclaim." },
+  { term: "Output tax", def: "VAT/GST charged to customers on sales." },
+  { term: "Reverse charge", def: "A mechanism where the buyer, not the seller, accounts for VAT. Common in cross-border B2B." },
+  { term: "Place of supply", def: "Rules deciding which jurisdiction has the right to tax a transaction." },
+  { term: "Zero-rated", def: "Taxed at 0%, with the right to reclaim input tax (e.g. exports)." },
+  { term: "Exempt", def: "No VAT charged and no right to reclaim the related input tax (e.g. financial services)." },
+  { term: "Tax point", def: "The date a supply is treated as happening for VAT purposes. It decides the rate and reporting period." },
+  { term: "E-invoice", def: "A structured, machine-readable invoice (XML/JSON) in a defined standard. A PDF is not one." },
+  { term: "CTC", def: "Continuous Transaction Controls: real-time or near-real-time sharing of transaction data with tax authorities." },
+  { term: "Clearance", def: "A CTC model where the authority (or a provider it accredits) must validate an invoice before it is legally valid." },
+  { term: "Post-audit", def: "A model where invoices are exchanged directly and audited by the authority later." },
+  { term: "Peppol", def: "An international network and set of specifications for exchanging e-documents via Access Points." },
+  { term: "Access Point", def: "A certified Peppol service provider that sends and receives documents on behalf of businesses." },
+  { term: "5-corner model", def: "Peppol exchange in which Access Points also report invoice data to the tax authority (the 5th corner)." },
+  { term: "EN 16931", def: "The European semantic standard for e-invoices, with UBL and CII syntaxes." },
+  { term: "UBL", def: "Universal Business Language: an OASIS XML standard for business documents." },
+  { term: "CII", def: "Cross Industry Invoice: the UN/CEFACT XML syntax for invoices." },
+  { term: "Factur-X / ZUGFeRD", def: "Hybrid e-invoice: a PDF/A-3 with embedded CII XML (France/Germany)." },
+  { term: "XRechnung", def: "Germany's national EN 16931 profile, mandatory for B2G." },
+  { term: "SdI", def: "Sistema di Interscambio: Italy's central clearance platform." },
+  { term: "FatturaPA", def: "Italy's national XML e-invoice format." },
+  { term: "CFDI", def: "Comprobante Fiscal Digital por Internet: Mexico's stamped XML invoice." },
+  { term: "PAC", def: "Proveedor Autorizado de Certificación: a provider authorised to stamp CFDIs in Mexico." },
+  { term: "NF-e", def: "Nota Fiscal Eletrônica: Brazil's authorised electronic invoice for goods." },
+  { term: "CBS / IBS", def: "Brazil's new dual VAT: CBS (federal) and IBS (state + municipal), phased in from 2026 to 2033." },
+  { term: "KSeF", def: "Krajowy System e-Faktur: Poland's national clearance e-invoicing system." },
+  { term: "IRN", def: "Invoice Reference Number: a unique hash issued by India's IRP for each e-invoice." },
+  { term: "FATOORA", def: "Saudi Arabia's e-invoicing programme run by ZATCA." },
+  { term: "Fapiao", def: "An official Chinese tax invoice issued through tax authority systems." },
+  { term: "QIS", def: "Japan's Qualified Invoice System, required for input tax credits since Oct 2023." },
+  { term: "SAF-T", def: "Standard Audit File for Tax: an OECD XML format for exporting accounting data." },
+  { term: "MTD", def: "Making Tax Digital: the UK programme requiring digital records and API-based returns." },
+  { term: "SII", def: "Suministro Inmediato de Información: Spain's near-real-time VAT reporting." },
+  { term: "VeriFactu", def: "Spain's requirements for certified billing software, with hash-chained records and QR codes." },
+  { term: "OSS", def: "One-Stop Shop: an EU scheme to declare B2C cross-border VAT in a single member state." },
+  { term: "ViDA", def: "VAT in the Digital Age: the EU reform introducing digital reporting for intra-EU B2B from 2030." },
+  { term: "Economic nexus", def: "A US rule that makes remote sellers collect a state's sales tax once they pass sales thresholds." },
+  { term: "ISO 4217", def: "The standard for currency codes and their minor units (decimals)." },
+  { term: "CLDR", def: "Unicode Common Locale Data Repository, the source of locale formats used by Intl APIs." },
+  { term: "HSN code", def: "Harmonized System of Nomenclature: the WCO product classification. India requires 4–8 digits on GST invoices depending on turnover." },
+  { term: "SAC code", def: "Services Accounting Code: India's 6-digit classification for services, always starting with 99." },
+  { term: "CGST / SGST", def: "Central and State GST: each half of the rate, charged on intra-state supplies in India." },
+  { term: "UTGST", def: "Union Territory GST: replaces SGST in Indian UTs without a legislature (e.g. Chandigarh, Ladakh)." },
+  { term: "IGST", def: "Integrated GST: charged by the Indian Centre on inter-state supplies and imports, then shared with the destination state." },
+  { term: "E-way bill", def: "An Indian electronic document required to move goods worth over ₹50,000." },
+  { term: "LUT", def: "Letter of Undertaking: lets Indian exporters and SEZ suppliers make zero-rated supplies without paying IGST." },
+  { term: "Use tax", def: "US tax owed by the buyer on taxable purchases where the seller charged no sales tax." },
+  { term: "HST", def: "Harmonized Sales Tax: combined federal GST + provincial tax in ON, NS, NB, NL and PEI." },
+  { term: "QST", def: "Quebec Sales Tax (9.975%), administered by Revenu Québec and recoverable through input tax refunds." },
+  { term: "PST", def: "Provincial Sales Tax in BC, SK (and RST in MB): a retail tax that businesses generally cannot recover." },
+  { term: "ICMS", def: "Brazil's state tax on goods, transport and communications, calculated 'por dentro'. Abolished by 2033." },
+  { term: "Por dentro", def: "A Brazilian method where the tax is included in its own calculation base, raising the effective rate." },
+  { term: "CFOP", def: "Brazil's 4-digit fiscal operation code. Its first digit indicates entry/exit and intra-state/inter-state/foreign." },
+  { term: "NCM", def: "Mercosur's 8-digit product nomenclature (HS 6 digits + 2), used on Brazilian fiscal documents." },
+  { term: "DIFAL", def: "Brazilian ICMS rate difference owed to the destination state on interstate sales to final consumers." },
+  { term: "Split payment", def: "A mechanism where the tax portion of a payment is separated automatically and sent to the government (Brazil's reform, Poland's MPP)." },
+  { term: "Credit note", def: "A document that reduces or cancels a previously issued invoice." }
+];
