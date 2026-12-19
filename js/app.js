@@ -410,8 +410,22 @@
     SA: { re: /^3\d{13}3$/ }, AE: { re: /^\d{15}$/ }, JP: { re: /^T\d{13}$/ },
     CN: { re: /^[0-9A-HJ-NPQRTUWXY]{2}\d{6}[0-9A-HJ-NPQRTUWXY]{10}$/ },
     AU: { re: /^\d{11}$/, check: abnCheck, checkName: "ABN weighted checksum (mod 89)" },
-    SG: { re: /^(\d{8}[A-Z]|\d{9}[A-Z]|[TSR]\d{2}[A-Z]{2}\d{4}[A-Z])$/ }
+    SG: { re: /^(\d{8}[A-Z]|\d{9}[A-Z]|[TSR]\d{2}[A-Z]{2}\d{4}[A-Z])$/ },
+    CZ: { re: /^CZ\d{8,10}$/ }, DK: { re: /^DK\d{8}$/ }, HU: { re: /^(HU\d{8}|\d{8}-\d-\d{2})$/ },
+    ID: { re: /^\d{15,16}$/ }, MY: { re: /^[A-Z]{1,2}\d{9,11}$/ }, NO: { re: /^(NO)?\d{9}(MVA)?$/, check: noCheck, checkName: "Organisation number mod-11 check" },
+    PK: { re: /^\d{7}-?\d$/ }, PT: { re: /^(PT)?\d{9}$/, check: ptCheck, checkName: "NIF mod-11 check digit" },
+    SK: { re: /^SK\d{10}$/ }, KR: { re: /^\d{3}-?\d{2}-?\d{5}$/ }, TR: { re: /^\d{10,11}$/ }, VN: { re: /^\d{10}(-?\d{3})?$/ }
   };
+  function noCheck(v) {
+    const d = v.replace(/\D/g, "").split("").map(Number), w = [3, 2, 7, 6, 5, 4, 3, 2];
+    const r = 11 - (w.reduce((s, x, i) => s + x * d[i], 0) % 11);
+    return (r === 11 ? 0 : r) === d[8] && r !== 10;
+  }
+  function ptCheck(v) {
+    const d = v.replace(/\D/g, "").split("").map(Number);
+    const r = 11 - (d.slice(0, 8).reduce((s, x, i) => s + x * (9 - i), 0) % 11);
+    return (r >= 10 ? 0 : r) === d[8];
+  }
   function abnCheck(v) {
     const w = [10, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19];
     const d = v.split("").map(Number); d[0] -= 1;

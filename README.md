@@ -11,7 +11,7 @@ python3 -m http.server 8765   # then open http://localhost:8765
 
 ## Features
 - **Learn**: 9 lessons (VAT/GST/sales tax, rates & place of supply, invoices, e-invoicing/CTC & Peppol, digital reporting, rounding, locale formats, privacy & retention, architecture), each with a mini quiz
-- **Countries**: 18 markets with tax rates, tax IDs, e-invoicing model and milestones, invoice/reporting rules, live `Intl` formats, a dev checklist and official sources
+- **Countries**: 30 markets with tax rates, tax IDs, e-invoicing model and milestones, invoice/reporting rules, live `Intl` formats, a dev checklist and official sources
 - **India deep dive**: HSN/SAC codes (structure, decoder, digit rules, example rates) and state-to-state GST (CGST/SGST/UTGST/IGST rules, place of supply, ITC order, e-way bill, state codes, split calculator)
 - **US deep dive**: economic nexus checker, rate stacking, sourcing, product taxability, use tax
 - **Canada deep dive**: GST/HST/PST/QST by province, recoverability calculator, place of supply

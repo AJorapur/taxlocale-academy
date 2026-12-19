@@ -689,6 +689,435 @@ window.COUNTRIES = [
     sources: [
       { label: "IRAS — GST InvoiceNow", url: "https://www.iras.gov.sg/taxes/goods-services-tax-(gst)/gst-invoicenow-requirement" }
     ]
+  },
+  {
+    code: "CZ", name: "Czech Republic", flag: "🇨🇿", region: "Europe",
+    locale: "cs-CZ", currency: "CZK", languages: "Czech",
+    tax: {
+      system: "VAT", name: "Daň z přidané hodnoty (DPH)", standard: 21,
+      rates: [
+        { rate: 21, label: "Standard", examples: "Most goods and services" },
+        { rate: 12, label: "Reduced", examples: "Food, medicines, books, accommodation, public transport" },
+        { rate: 0, label: "Zero / exempt with credit", examples: "Exports, intra-EU supplies" }
+      ],
+      notes: "Since 2024 the former 10% and 15% reduced rates have been merged into a single 12% rate."
+    },
+    taxId: { name: "DIČ (VAT number)", format: "CZ + 8–10 digits", example: "CZ12345678" },
+    einv: {
+      status: "voluntary", model: "Post-audit; detailed transaction reporting (control statement)", platform: "Financial Administration (EPO portal)",
+      formats: "ISDOC (national), EN 16931 for B2G",
+      summary: "There is no B2B e-invoicing mandate, but VAT payers file a monthly control statement with invoice-level data, so the authority can match buyers and sellers. Public bodies must accept structured e-invoices."
+    },
+    milestones: [
+      { date: "2016-01-01", text: "Control statement (kontrolní hlášení) introduced" },
+      { date: "2023-01-01", text: "Electronic sales records (EET) abolished" },
+      { date: "2024-01-01", text: "Reduced VAT rates merged into a single 12% rate" }
+    ],
+    reporting: ["VAT return (monthly or quarterly)", "Control statement with invoice-level data (monthly for legal entities)", "EC Sales List (souhrnné hlášení)"],
+    invoice: ["DIČ of supplier and customer", "Unique sequential number", "Date of taxable supply (DUZP), which can differ from the issue date", "Tax per rate, shown in CZK even if invoiced in a foreign currency"],
+    fiscalYear: "Usually calendar year",
+    privacy: "EU GDPR + Czech Personal Data Processing Act",
+    retention: "10 years for VAT documents",
+    devTips: [
+      "Control statement: invoices above CZK 10,000 are reported individually, so keep invoice-level tax data queryable.",
+      "Store the date of taxable supply (DUZP) separately from the issue date. It drives the VAT period.",
+      "Czech format: 1 234,56 Kč with the symbol after the amount; dates are written d. M. yyyy.",
+      "Support ISDOC import/export for local accounting systems."
+    ],
+    sources: [{ label: "Financial Administration of the Czech Republic", url: "https://www.financnisprava.cz" }]
+  },
+  {
+    code: "DK", name: "Denmark", flag: "🇩🇰", region: "Europe",
+    locale: "da-DK", currency: "DKK", languages: "Danish",
+    tax: {
+      system: "VAT", name: "Merværdiafgift (moms)", standard: 25,
+      rates: [
+        { rate: 25, label: "Standard (only rate)", examples: "Almost all goods and services, including food" },
+        { rate: 0, label: "Zero", examples: "Newspapers, exports, intra-EU supplies" }
+      ],
+      notes: "Denmark has a single VAT rate and no reduced rates, which makes it one of the simplest VAT systems in the EU."
+    },
+    taxId: { name: "CVR number / VAT number", format: "DK + 8-digit CVR number", example: "DK12345678" },
+    einv: {
+      status: "voluntary", model: "Post-audit; B2G e-invoicing mandatory; digital bookkeeping rules", platform: "NemHandel / Peppol",
+      formats: "OIOUBL, Peppol BIS Billing 3.0",
+      summary: "Denmark was the first country to require e-invoices for all public-sector suppliers (2005). B2B e-invoicing is voluntary, but the Bookkeeping Act requires many companies to use registered digital bookkeeping systems that can send and receive e-invoices."
+    },
+    milestones: [
+      { date: "2005-02-01", text: "E-invoicing mandatory for all suppliers to the public sector" },
+      { date: "2024-01-01", text: "Digital bookkeeping requirements begin phasing in (Bookkeeping Act)" }
+    ],
+    reporting: ["VAT return (monthly, quarterly or half-yearly by turnover)", "EU sales list"],
+    invoice: ["CVR/VAT number of the seller", "Unique sequential number", "VAT amount in DKK", "EAN/GLN location number for public-sector invoices"],
+    fiscalYear: "Usually calendar year",
+    privacy: "EU GDPR + Danish Data Protection Act",
+    retention: "5 years",
+    devTips: [
+      "Public-sector invoices are routed by EAN/GLN location number. Make it a required field for those customers.",
+      "Bookkeeping systems must store vouchers digitally and support automatic e-invoice exchange. Check the registration requirements.",
+      "Format: 1.234,56 kr. and dates dd.mm.yyyy."
+    ],
+    sources: [
+      { label: "Danish Tax Agency (Skattestyrelsen)", url: "https://skat.dk" },
+      { label: "Danish Business Authority", url: "https://erhvervsstyrelsen.dk" }
+    ]
+  },
+  {
+    code: "HU", name: "Hungary", flag: "🇭🇺", region: "Europe",
+    locale: "hu-HU", currency: "HUF", languages: "Hungarian",
+    tax: {
+      system: "VAT", name: "Általános forgalmi adó (ÁFA)", standard: 27,
+      rates: [
+        { rate: 27, label: "Standard", examples: "Most goods and services (highest standard rate in the EU)" },
+        { rate: 18, label: "Reduced", examples: "Some dairy and bakery products, commercial accommodation" },
+        { rate: 5, label: "Reduced", examples: "Medicines, books, some food, new homes" }
+      ],
+      notes: "Hungary is one of the pioneers of real-time transaction reporting in Europe."
+    },
+    taxId: { name: "Adószám (tax number) / EU VAT number", format: "8-digit core + check digit + county code (xxxxxxxx-y-zz); EU VAT HU + 8 digits", example: "HU12345678" },
+    einv: {
+      status: "live", model: "Real-time invoice reporting (RTIR)", platform: "NAV Online Számla",
+      formats: "NAV Online Invoice XML (v3.0)",
+      summary: "Every invoice issued by a Hungarian taxpayer is reported to the tax authority (NAV) in real time, through invoicing software via API. NAV uses this data to pre-fill VAT return drafts (eÁFA)."
+    },
+    milestones: [
+      { date: "2018-07-01", text: "Real-time reporting of domestic B2B invoices with VAT ≥ HUF 100,000" },
+      { date: "2020-07-01", text: "All domestic B2B invoices reported, regardless of amount" },
+      { date: "2021-01-01", text: "Extended to B2C and cross-border invoices" },
+      { date: "2024-01-01", text: "eÁFA: NAV-prepared VAT return drafts" }
+    ],
+    reporting: ["VAT return (monthly, quarterly or annual)", "Real-time invoice data to NAV", "Audit file export on request"],
+    invoice: ["Buyer's tax number for domestic B2B", "Invoicing software must meet NAV technical requirements", "VAT also stated in HUF when invoicing in a foreign currency"],
+    fiscalYear: "Usually calendar year",
+    privacy: "EU GDPR + Hungarian Info Act",
+    retention: "8 years",
+    devTips: [
+      "Reporting is synchronous with issuance. Queue and retry the NAV API calls, and keep the transaction IDs.",
+      "Hungarian dates are year-first: 2026. 03. 04. Names are written family name first.",
+      "HUF has 2 decimals in ISO 4217, but cash payments round to 5 forints.",
+      "Number format: 1 234,56 Ft."
+    ],
+    sources: [{ label: "NAV — Online Számla", url: "https://onlineszamla.nav.gov.hu" }]
+  },
+  {
+    code: "ID", name: "Indonesia", flag: "🇮🇩", region: "Asia-Pacific",
+    locale: "id-ID", currency: "IDR", languages: "Indonesian (Bahasa Indonesia)",
+    tax: {
+      system: "VAT", name: "Pajak Pertambahan Nilai (PPN)", standard: 12,
+      rates: [
+        { rate: 12, label: "Statutory (luxury goods)", examples: "Goods subject to luxury-goods sales tax" },
+        { rate: 11, label: "Effective rate (most goods & services)", examples: "12% applied to a base of 11/12 of the price" },
+        { rate: 0, label: "Zero", examples: "Exports" }
+      ],
+      notes: "Since 1 Jan 2025 the statutory rate is 12%. For most non-luxury items the tax base is 11/12 of the selling price, which keeps the effective rate at 11%."
+    },
+    taxId: { name: "NPWP", format: "16 digits (aligned with the national ID number, NIK, for individuals)", example: "0123456789012345" },
+    einv: {
+      status: "live", model: "Clearance (CTC)", platform: "DJP Coretax (formerly e-Faktur)",
+      formats: "Coretax e-Faktur (XML)",
+      summary: "VAT invoices (Faktur Pajak) must be created electronically and approved by the tax authority (DJP), which assigns the serial number. Since 2025 this runs on the new Coretax system."
+    },
+    milestones: [
+      { date: "2016-07-01", text: "e-Faktur mandatory for all VAT-registered businesses (PKP)" },
+      { date: "2025-01-01", text: "Coretax system launched; VAT rate 12% (11% effective for most goods)" }
+    ],
+    reporting: ["Monthly VAT return (SPT Masa PPN)", "Withholding tax returns"],
+    invoice: ["DJP-approved Faktur Pajak serial number", "Buyer's NPWP/NIK", "Invoices in Bahasa Indonesia"],
+    fiscalYear: "Calendar year (typical)",
+    privacy: "Personal Data Protection Law (UU PDP, No. 27/2022)",
+    retention: "10 years",
+    devTips: [
+      "Implement the 11/12 tax-base rule explicitly. Don't simply hardcode an 11% rate.",
+      "IDR has 2 decimals in ISO 4217, but in practice amounts are whole rupiah. Format with maximumFractionDigits: 0.",
+      "Format: Rp1.234.567 and dates dd/mm/yyyy."
+    ],
+    sources: [{ label: "Directorate General of Taxes (DJP)", url: "https://www.pajak.go.id" }]
+  },
+  {
+    code: "MY", name: "Malaysia", flag: "🇲🇾", region: "Asia-Pacific",
+    locale: "ms-MY", currency: "MYR", languages: "Malay, English",
+    tax: {
+      system: "SST", name: "Sales and Service Tax", standard: 10,
+      rates: [
+        { rate: 10, label: "Sales tax (standard)", examples: "Most manufactured & imported goods" },
+        { rate: 5, label: "Sales tax (reduced)", examples: "Selected goods" },
+        { rate: 8, label: "Service tax (standard)", examples: "Most taxable services" },
+        { rate: 6, label: "Service tax (reduced)", examples: "Food & beverage, telecom, parking, logistics" }
+      ],
+      notes: "Not a VAT: GST was abolished in 2018. Sales tax is charged once, at manufacture or import; service tax applies to listed services. The scope of service tax was expanded in July 2025."
+    },
+    taxId: { name: "TIN + SST registration number", format: "TIN: type prefix + digits (e.g. C… for companies)", example: "C2584563200" },
+    einv: {
+      status: "rolling-out", model: "Clearance (CTC)", platform: "MyInvois (IRBM / LHDN)",
+      formats: "UBL 2.1 (XML/JSON)",
+      summary: "E-invoices are validated by the Inland Revenue Board (IRBM) through the MyInvois portal or API, which returns a unique ID and QR code. The rollout is phased by annual turnover; the smallest businesses are exempt."
+    },
+    milestones: [
+      { date: "2024-08-01", text: "MyInvois mandatory for turnover > RM 100M" },
+      { date: "2025-01-01", text: "Turnover RM 25M–100M" },
+      { date: "2025-07-01", text: "Turnover RM 5M–25M; service tax scope expanded" },
+      { date: "2026-01-01", text: "Turnover RM 1M–5M (below RM 1M exempt)" }
+    ],
+    reporting: ["SST-02 return (every 2 months)", "E-invoice validation via MyInvois"],
+    invoice: ["MyInvois validation (unique ID + QR code)", "Supplier and buyer TIN", "Consolidated e-invoices allowed for B2C transactions"],
+    fiscalYear: "Company-chosen",
+    privacy: "Personal Data Protection Act 2010 (amended 2024)",
+    retention: "7 years",
+    devTips: [
+      "Use consolidated e-invoices for B2C, but certain industries must issue them per transaction.",
+      "The 72-hour window lets buyers reject and suppliers cancel validated e-invoices. Model it as a status workflow.",
+      "Format: RM1,234.56."
+    ],
+    sources: [
+      { label: "LHDN — MyInvois", url: "https://www.hasil.gov.my/en/e-invoice/" },
+      { label: "Royal Malaysian Customs — SST", url: "https://mysst.customs.gov.my" }
+    ]
+  },
+  {
+    code: "NO", name: "Norway", flag: "🇳🇴", region: "Europe",
+    locale: "nb-NO", currency: "NOK", languages: "Norwegian (Bokmål, Nynorsk)",
+    tax: {
+      system: "VAT", name: "Merverdiavgift (MVA)", standard: 25,
+      rates: [
+        { rate: 25, label: "Standard", examples: "Most goods and services" },
+        { rate: 15, label: "Reduced", examples: "Food and non-alcoholic drinks" },
+        { rate: 12, label: "Low", examples: "Passenger transport, hotels, cinema" },
+        { rate: 0, label: "Zero", examples: "Books, newspapers, exports" }
+      ],
+      notes: "Norway is not in the EU, so EU VAT rules (OSS, intra-EU reverse charge) don't apply. It runs its own VOEC scheme for low-value imports."
+    },
+    taxId: { name: "Organisation number + MVA", format: "9 digits; VAT-registered businesses append 'MVA'", example: "NO123456785MVA" },
+    einv: {
+      status: "voluntary", model: "Post-audit; B2G mandatory via Peppol; SAF-T", platform: "Peppol (EHF)",
+      formats: "EHF / Peppol BIS Billing 3.0",
+      summary: "Suppliers to the public sector must send EHF (Peppol) e-invoices. B2B e-invoicing is widespread but voluntary. Digital accounting systems must be able to export SAF-T Financial on request."
+    },
+    milestones: [
+      { date: "2019-04-01", text: "EHF e-invoices mandatory for suppliers to the public sector" },
+      { date: "2020-01-01", text: "SAF-T Financial mandatory for digital accounting systems (on request)" },
+      { date: "2022-01-01", text: "New VAT return format based on SAF-T tax codes" }
+    ],
+    reporting: ["VAT return (bimonthly by default)", "SAF-T Financial on request", "A-melding (monthly payroll reporting)"],
+    invoice: ["Organisation number followed by 'MVA'", "Sequential number", "VAT per rate"],
+    fiscalYear: "Usually calendar year",
+    privacy: "GDPR (via the EEA) + Norwegian Personal Data Act",
+    retention: "5 years for primary documentation",
+    devTips: [
+      "Map internal tax codes to standard SAF-T tax codes. The VAT return uses them directly.",
+      "Format: 1 234,56 kr and dates dd.mm.yyyy.",
+      "Support Bokmål (nb) as the default Norwegian locale, not the generic 'no'."
+    ],
+    sources: [
+      { label: "Norwegian Tax Administration (Skatteetaten)", url: "https://www.skatteetaten.no" },
+      { label: "Peppol / EHF (DFØ)", url: "https://anskaffelser.no" }
+    ]
+  },
+  {
+    code: "PK", name: "Pakistan", flag: "🇵🇰", region: "Asia-Pacific",
+    locale: "en-PK", currency: "PKR", languages: "Urdu, English",
+    tax: {
+      system: "Sales tax", name: "Federal sales tax (goods) + provincial sales tax (services)", standard: 18,
+      rates: [
+        { rate: 18, label: "Standard (goods, federal)", examples: "Most goods" },
+        { rate: 0, label: "Zero-rated / exempt", examples: "Exports, some essentials" },
+        { rate: 15, label: "Provincial tax on services (typical)", examples: "Rates vary by province (around 13–16%)" }
+      ],
+      notes: "The Federal Board of Revenue (FBR) collects sales tax on goods, while each province collects sales tax on services through its own revenue authority (e.g. PRA, SRB). A service can be taxed differently depending on the province."
+    },
+    taxId: { name: "NTN / STRN", format: "NTN: 7 digits + check digit; STRN: 13 digits", example: "1234567-8" },
+    einv: {
+      status: "rolling-out", model: "Real-time digital invoicing integration", platform: "FBR digital invoicing / POS integration",
+      formats: "FBR API (JSON) with QR code",
+      summary: "Large retailers must integrate their POS systems with FBR in real time, and digital invoicing integration is being mandated for sales-tax-registered businesses. Invoices then carry an FBR invoice number and QR code."
+    },
+    milestones: [],
+    reporting: ["Monthly sales tax return (FBR)", "Provincial service tax returns", "Withholding tax statements"],
+    invoice: ["STRN of the seller (and buyer for B2B)", "FBR invoice number + QR code where integration applies", "HS code of the goods"],
+    fiscalYear: "1 July – 30 June",
+    privacy: "No comprehensive data protection law in force yet (a bill is pending)",
+    retention: "6 years",
+    devTips: [
+      "Fiscal year runs July–June, so 'FY2027' means Jul 2026 – Jun 2027.",
+      "Split tax engines into federal goods tax and provincial service tax.",
+      "Lakh/crore grouping (12,34,567) is common in Pakistan, even though some locales show 1,234,567.",
+      "Support Urdu (right-to-left) for customer-facing documents."
+    ],
+    sources: [{ label: "Federal Board of Revenue", url: "https://www.fbr.gov.pk" }]
+  },
+  {
+    code: "PT", name: "Portugal", flag: "🇵🇹", region: "Europe",
+    locale: "pt-PT", currency: "EUR", languages: "Portuguese",
+    tax: {
+      system: "VAT", name: "Imposto sobre o Valor Acrescentado (IVA)", standard: 23,
+      rates: [
+        { rate: 23, label: "Standard (mainland)", examples: "Most goods and services" },
+        { rate: 13, label: "Intermediate", examples: "Restaurants, some food" },
+        { rate: 6, label: "Reduced", examples: "Basic food, books, medicines" },
+        { rate: 22, label: "Standard (Madeira)", examples: "Madeira: 22% / 12% / 5%" },
+        { rate: 16, label: "Standard (Azores)", examples: "Azores: 16% / 9% / 4%" }
+      ],
+      notes: "Same country, three rate sets: mainland, Madeira and the Azores. The rate depends on where the supply takes place."
+    },
+    taxId: { name: "NIF", format: "9 digits with a mod-11 check digit (PT prefix for EU VAT)", example: "PT123456789" },
+    einv: {
+      status: "voluntary", model: "Certified invoicing software + monthly invoice reporting (SAF-T PT)", platform: "Tax and Customs Authority (AT)",
+      formats: "SAF-T (PT) XML; CIUS-PT (UBL) for B2G",
+      summary: "Invoices must be issued by AT-certified software, which signs each document with a hash chain and prints the ATCUD code and a QR code. Invoice data is sent to AT monthly. Structured e-invoicing is mandatory only for B2G."
+    },
+    milestones: [
+      { date: "2013-01-01", text: "Certified software and monthly invoice data communication (SAF-T PT)" },
+      { date: "2023-01-01", text: "ATCUD unique document code mandatory on all invoices" }
+    ],
+    reporting: ["VAT return (monthly or quarterly)", "Monthly invoice SAF-T (PT) communication", "Annual accounting SAF-T (PT)"],
+    invoice: ["ATCUD (series validation code + sequential number)", "QR code", "Software certificate number", "Characters from the document hash signature"],
+    fiscalYear: "Usually calendar year",
+    privacy: "EU GDPR + Law 58/2019",
+    retention: "10 years",
+    devTips: [
+      "Register each invoice series with AT before use to get its validation code. The ATCUD combines it with the sequence number.",
+      "Every document is signed with a hash of the previous one, so never delete or renumber documents.",
+      "Check where the supply takes place (mainland, Madeira, Azores) to pick the right rate set.",
+      "Format: 1234,56 € (4-digit numbers aren't grouped) and dates dd/mm/yyyy."
+    ],
+    sources: [{ label: "Portal das Finanças (AT)", url: "https://www.portaldasfinancas.gov.pt" }]
+  },
+  {
+    code: "SK", name: "Slovakia", flag: "🇸🇰", region: "Europe",
+    locale: "sk-SK", currency: "EUR", languages: "Slovak",
+    tax: {
+      system: "VAT", name: "Daň z pridanej hodnoty (DPH)", standard: 23,
+      rates: [
+        { rate: 23, label: "Standard", examples: "Most goods and services (raised from 20% in 2025)" },
+        { rate: 19, label: "Reduced", examples: "Selected food items, electricity" },
+        { rate: 5, label: "Reduced", examples: "Basic food, medicines, books, accommodation, restaurants" }
+      ],
+      notes: "The 2025 consolidation package raised the standard rate to 23% and restructured the reduced rates."
+    },
+    taxId: { name: "IČ DPH", format: "SK + 10 digits", example: "SK1234567890" },
+    einv: {
+      status: "scheduled", model: "Decentralised Peppol exchange + reporting (planned)", platform: "Peppol network + Financial Administration",
+      formats: "Peppol BIS / EN 16931",
+      summary: "Domestic B2B e-invoicing with near-real-time reporting to the tax authority is planned from 2027. B2C sales already go through the eKasa online cash register system."
+    },
+    milestones: [
+      { date: "2019-07-01", text: "eKasa: online cash registers report every receipt in real time" },
+      { date: "2025-01-01", text: "Standard VAT rate raised to 23%" },
+      { date: "2027-01-01", text: "Planned mandatory domestic B2B e-invoicing" }
+    ],
+    reporting: ["VAT return (monthly or quarterly)", "Control statement (kontrolný výkaz)", "EC Sales List"],
+    invoice: ["IČ DPH of supplier and customer", "Sequential number", "eKasa unique receipt ID (OKP/UID) on B2C receipts"],
+    fiscalYear: "Usually calendar year",
+    privacy: "EU GDPR + Slovak Act 18/2018",
+    retention: "10 years",
+    devTips: [
+      "POS software must integrate with eKasa: every receipt is registered online, with an offline fallback.",
+      "Plan Peppol connectivity for the 2027 B2B mandate.",
+      "Format: 1 234,56 € and dates d. M. yyyy."
+    ],
+    sources: [{ label: "Financial Administration of the Slovak Republic", url: "https://www.financnasprava.sk" }]
+  },
+  {
+    code: "KR", name: "South Korea", flag: "🇰🇷", region: "Asia-Pacific",
+    locale: "ko-KR", currency: "KRW", languages: "Korean",
+    tax: {
+      system: "VAT", name: "부가가치세 (Value Added Tax)", standard: 10,
+      rates: [
+        { rate: 10, label: "Standard (only rate)", examples: "Most goods and services" },
+        { rate: 0, label: "Zero", examples: "Exports, international transport" }
+      ],
+      notes: "Basic necessities (unprocessed food, medical, education) are exempt. Small individual businesses may use a simplified taxation method."
+    },
+    taxId: { name: "Business Registration Number (BRN)", format: "10 digits (xxx-xx-xxxxx)", example: "123-45-67890" },
+    einv: {
+      status: "live", model: "Real-time reporting (e-tax invoice)", platform: "National Tax Service (NTS) — Hometax",
+      formats: "NTS e-tax invoice XML",
+      summary: "B2B transactions require an electronic tax invoice, transmitted to the National Tax Service by the day after issuance. This has been mandatory for corporations since 2011, and for individual businesses above a turnover threshold."
+    },
+    milestones: [
+      { date: "2011-01-01", text: "E-tax invoices mandatory for all corporations" },
+      { date: "2024-07-01", text: "Mandatory for individual businesses with turnover ≥ KRW 80M" }
+    ],
+    reporting: ["VAT return twice a year (with quarterly preliminary returns)", "E-tax invoice transmission to NTS"],
+    invoice: ["E-tax invoice approval number", "BRN of both parties", "Transmission by the day after issuance"],
+    fiscalYear: "Usually calendar year",
+    privacy: "Personal Information Protection Act (PIPA), one of the strictest in Asia",
+    retention: "5 years",
+    devTips: [
+      "KRW has no decimals: ₩1,234,568.",
+      "Dates are year-first (2026. 3. 4.) and names are family name first.",
+      "Strict consent and data-localization practices under PIPA. Map consent flows carefully."
+    ],
+    sources: [{ label: "National Tax Service", url: "https://www.nts.go.kr/english/" }]
+  },
+  {
+    code: "TR", name: "Türkiye", flag: "🇹🇷", region: "Europe",
+    locale: "tr-TR", currency: "TRY", languages: "Turkish",
+    tax: {
+      system: "VAT", name: "Katma Değer Vergisi (KDV)", standard: 20,
+      rates: [
+        { rate: 20, label: "Standard", examples: "Most goods and services (since July 2023)" },
+        { rate: 10, label: "Reduced", examples: "Some food, textiles, restaurant services" },
+        { rate: 1, label: "Super-reduced", examples: "Basic food, newspapers, some agricultural products" }
+      ],
+      notes: "VAT withholding (KDV tevkifatı) is common: for some services, the buyer withholds part of the VAT."
+    },
+    taxId: { name: "VKN (companies) / TCKN (individuals)", format: "VKN: 10 digits; TCKN: 11 digits", example: "1234567890" },
+    einv: {
+      status: "live", model: "Clearance (CTC)", platform: "Revenue Administration (GİB) or private integrators",
+      formats: "UBL-TR 1.2 (e-Fatura, e-Arşiv, e-İrsaliye)",
+      summary: "e-Fatura (B2B between registered users) is cleared through GİB. Invoices to others go out as e-Arşiv and are reported. e-İrsaliye (dispatch notes) and e-Defter (ledgers) complete the system. Turnover thresholds are lowered over time."
+    },
+    milestones: [
+      { date: "2014-01-01", text: "e-Fatura mandatory for the first designated taxpayers" },
+      { date: "2023-07-10", text: "Standard VAT rate raised from 18% to 20%" }
+    ],
+    reporting: ["Monthly VAT return (KDV 1)", "e-Defter (electronic ledger) filing", "Ba-Bs forms (purchases/sales reconciliation)"],
+    invoice: ["ETTN (unique UUID) for every e-document", "Buyer VKN/TCKN", "Invoices must be issued within 7 days of delivery"],
+    fiscalYear: "Calendar year",
+    privacy: "Personal Data Protection Law (KVKK, No. 6698)",
+    retention: "10 years (commercial code)",
+    devTips: [
+      "The Turkish 'i' problem: 'i'.toUpperCase() is 'İ' in Turkish. Use toLocaleUpperCase('tr-TR') for display and locale-independent case for identifiers.",
+      "Check whether a customer is a registered e-Fatura user (GİB list) to decide between e-Fatura and e-Arşiv.",
+      "Format: ₺1.234.567,89 and dates dd.mm.yyyy."
+    ],
+    sources: [{ label: "Revenue Administration (GİB) — e-Belge", url: "https://ebelge.gib.gov.tr" }]
+  },
+  {
+    code: "VN", name: "Vietnam", flag: "🇻🇳", region: "Asia-Pacific",
+    locale: "vi-VN", currency: "VND", languages: "Vietnamese",
+    tax: {
+      system: "VAT", name: "Thuế giá trị gia tăng (VAT)", standard: 10,
+      rates: [
+        { rate: 10, label: "Standard", examples: "Most goods and services" },
+        { rate: 8, label: "Temporary reduction", examples: "Many goods & services (excludes telecom, finance, real estate, etc.)" },
+        { rate: 5, label: "Reduced", examples: "Clean water, medical equipment, some agricultural products" },
+        { rate: 0, label: "Zero", examples: "Exports" }
+      ],
+      notes: "A new VAT Law took effect on 1 July 2025. The temporary 2-point reduction (10% → 8%) has been extended several times, so check the current resolution."
+    },
+    taxId: { name: "Mã số thuế (MST)", format: "10 digits (13 for dependent units)", example: "0101234567" },
+    einv: {
+      status: "live", model: "Clearance (CTC)", platform: "General Department of Taxation (GDT)",
+      formats: "GDT e-invoice XML",
+      summary: "E-invoices have been mandatory nationwide since July 2022. Most invoices carry a tax authority code issued before sending. Decree 70/2025 extended the rules, for example to e-invoices generated from cash registers."
+    },
+    milestones: [
+      { date: "2022-07-01", text: "E-invoices mandatory nationwide (Decree 123/2020)" },
+      { date: "2025-06-01", text: "Decree 70/2025 amendments take effect" },
+      { date: "2025-07-01", text: "New VAT Law takes effect" }
+    ],
+    reporting: ["Monthly or quarterly VAT return", "E-invoice data transmitted to GDT"],
+    invoice: ["Tax authority code (for coded invoices)", "Invoice template symbol and series", "Seller's MST, and the buyer's for B2B"],
+    fiscalYear: "Calendar year (typical)",
+    privacy: "Personal Data Protection Law (effective 2026) and Decree 13/2023",
+    retention: "10 years",
+    devTips: [
+      "VND has no decimals: 1.234.568 ₫.",
+      "Vietnamese needs full Unicode support with diacritics, and names are family name first.",
+      "Make the temporary 8% rate effective-dated. It has an expiry date that keeps being extended."
+    ],
+    sources: [{ label: "General Department of Taxation", url: "https://www.gdt.gov.vn" }]
   }
 ];
 

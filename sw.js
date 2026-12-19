@@ -1,5 +1,5 @@
 /* Offline support: caches every app file on first visit. Bump VERSION whenever you change any file. */
-const VERSION = "taxlocale-v1";
+const VERSION = "taxlocale-v2";
 const FILES = [
   "./", "./index.html", "./manifest.webmanifest", "./css/styles.css",
   "./js/app.js", "./js/data/countries.js", "./js/data/lessons.js",
