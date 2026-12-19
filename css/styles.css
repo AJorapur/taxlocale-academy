@@ -253,6 +253,18 @@ table.mini td, table.mini th { padding: 6px 8px; }
 .stack-bar.thin { height: 14px; border-radius: 6px; }
 .deep-badge { font-size: .72rem; font-weight: 600; color: var(--primary); background: var(--primary-soft); padding: 2px 8px; border-radius: 999px; }
 
+.flow-track { display: flex; align-items: stretch; gap: 6px; overflow-x: auto; padding-bottom: 6px; }
+.flow-step {
+  position: relative; flex: 1; min-width: 118px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center;
+  padding: 14px 10px; border-radius: 12px; border: 1px solid var(--border); border-top: 4px solid var(--fc); background: var(--panel); color: var(--text);
+}
+.flow-step:hover { text-decoration: none; border-color: var(--fc); }
+.flow-step.on { background: var(--primary-soft); border-color: var(--fc); box-shadow: var(--shadow); }
+.fs-icon { font-size: 24px; }
+.fs-name { font-size: .85rem; font-weight: 600; }
+.fs-dot { position: absolute; top: 6px; right: 8px; font-size: 14px; }
+.flow-arrow { align-self: center; color: var(--muted); font-size: 18px; }
+
 /* Responsive */
 @media (max-width: 860px) {
   .sidebar { position: fixed; left: -260px; z-index: 30; transition: left .2s; box-shadow: var(--shadow); }

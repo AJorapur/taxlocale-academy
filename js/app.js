@@ -44,7 +44,7 @@
   /* ---------- router ---------- */
   const routes = {
     "": pageHome, learn: pageLearn, lesson: pageLesson, countries: pageCountries, country: pageCountry,
-    compare: pageCompare, timeline: pageTimeline, labs: pageLabs, quiz: pageQuiz, glossary: pageGlossary
+    compare: pageCompare, flows: pageFlows, timeline: pageTimeline, labs: pageLabs, quiz: pageQuiz, glossary: pageGlossary
   };
 
   function parseHash() {
@@ -122,14 +122,18 @@
   function pageLearn() {
     return { html: `
       <h1>Learning path</h1>
-      <p class="muted">${L.length} short lessons, from tax fundamentals to system architecture. Each one ends with a mini quiz.</p>
-      <div class="grid grid-3 mt">
-        ${L.map((l, i) => `<a class="card lesson-card" href="#/lesson/${l.id}">
-          <div class="row"><span class="lesson-icon">${l.icon}</span><span class="spacer"></span>
-          ${state.lessonsDone[l.id] ? '<span class="done-pill">✓ Done</span>' : `<span class="small muted">Lesson ${i + 1}</span>`}</div>
-          <h3>${l.title}</h3><span class="muted small">${l.summary}</span>
-          <span class="small muted">⏱ ${l.minutes} min · ${l.quiz.length} questions</span></a>`).join("")}
-      </div>` };
+      <p class="muted">${L.length} short lessons in two tracks. Each one ends with a mini quiz.</p>
+      ${[["foundations", "🎓 Tax & compliance foundations", "From tax fundamentals to system architecture."],
+         ["flows", "🔄 Business flows", "Where tax touches selling, buying, logistics and accounting. Pair these lessons with the <a href=\"#/flows\">flow explorer</a>."]]
+        .map(([track, title, desc]) => `
+        <h2 class="mt">${title}</h2><p class="muted small">${desc}</p>
+        <div class="grid grid-3">
+          ${L.map((l, i) => ({ l, i })).filter(({ l }) => (l.track || "foundations") === track).map(({ l, i }) => `<a class="card lesson-card" href="#/lesson/${l.id}">
+            <div class="row"><span class="lesson-icon">${l.icon}</span><span class="spacer"></span>
+            ${state.lessonsDone[l.id] ? '<span class="done-pill">✓ Done</span>' : `<span class="small muted">Lesson ${i + 1}</span>`}</div>
+            <h3>${l.title}</h3><span class="muted small">${l.summary}</span>
+            <span class="small muted">⏱ ${l.minutes} min · ${l.quiz.length} questions</span></a>`).join("")}
+        </div>`).join("")}` };
   }
 
   function pageLesson(id) {
@@ -367,6 +371,89 @@
           state.compare = state.compare.includes(code) ? state.compare.filter(x => x !== code) : [...state.compare, code].slice(-5);
           save(); render();
         }));
+      }
+    };
+  }
+
+  /* ---------- business flows ---------- */
+  function autoFlowNotes(c, flowId, stepId) {
+    const k = flowId + "." + stepId, n = [];
+    if (k === "o2c.order" || k === "p2p.po") n.push(`${c.tax.system}: standard rate ${rateText(c)}; tax ID: ${c.taxId.name}`);
+    if (k === "o2c.invoice") { n.push(`E-invoicing: ${ST[c.einv.status].label}, ${c.einv.model}${c.einv.status === "none" ? "" : " (" + c.einv.platform + ")"}`); c.invoice.slice(0, 3).forEach(i => n.push(i)); }
+    if (k === "p2p.supinv" && ["live", "rolling-out"].includes(c.einv.status)) n.push(`Supplier e-invoices are exchanged via ${c.einv.platform}`);
+    if (["o2c.report", "p2p.report", "r2r.returns"].includes(k)) c.reporting.forEach(r => n.push(r));
+    if (k === "r2r.post") n.push(`Currency ${c.currency} with ${currencyDigits(c.currency)} decimals`);
+    if (k === "r2r.close") n.push(`Fiscal year: ${c.fiscalYear}`);
+    if (k === "r2r.archive") n.push(`Retention: ${c.retention}`);
+    return n;
+  }
+
+  function pageFlows(_, query) {
+    const F = window.FLOWS, NOTES = window.FLOW_NOTES, SC = window.SCENARIOS;
+    const flow = F.find(f => f.id === query.get("flow")) || F[0];
+    const code = byCode[query.get("c")] ? query.get("c") : "";
+    const stepId = flow.steps.some(s => s.id === query.get("step")) ? query.get("step") : flow.steps[0].id;
+    const c = byCode[code];
+    const notesFor = sid => ((NOTES[code] || {})[flow.id] || {})[sid] || [];
+    const href = (f, cc, s) => `#/flows?flow=${f}${cc ? "&c=" + cc : ""}${s ? "&step=" + s : ""}`;
+    const step = flow.steps.find(s => s.id === stepId);
+    const special = notesFor(stepId), auto = c ? autoFlowNotes(c, flow.id, stepId) : [];
+    const scen = SC.filter(s => s.flow === flow.id);
+    const withNotes = Object.keys(NOTES).filter(k => byCode[k]);
+
+    return {
+      html: `
+      <h1>Business flows</h1>
+      <p class="muted">See where tax and legal rules touch each step of selling, buying, logistics and accounting. Pick a flow, then a country to see its specifics.</p>
+      <div class="row mt">${F.map(f => `<a class="chip ${f.id === flow.id ? "on" : ""}" href="${href(f.id, code)}">${f.icon} ${f.name}</a>`).join("")}</div>
+      <div class="row mt">
+        <label>Country <select id="flowCountry">
+          <option value="">🌐 Generic (all countries)</option>
+          <optgroup label="With detailed flow notes">${withNotes.map(k => `<option value="${k}" ${k === code ? "selected" : ""}>${byCode[k].flag} ${byCode[k].name}</option>`).join("")}</optgroup>
+          <optgroup label="From country profile">${C.filter(x => !NOTES[x.code]).map(x => `<option value="${x.code}" ${x.code === code ? "selected" : ""}>${x.flag} ${x.name}</option>`).join("")}</optgroup>
+        </select></label>
+        <span class="small muted">${flow.summary}</span>
+      </div>
+
+      <div class="flow-track mt">
+        ${flow.steps.map((s, i) => `${i ? '<span class="flow-arrow">➜</span>' : ""}
+          <a class="flow-step ${s.id === stepId ? "on" : ""}" href="${href(flow.id, code, s.id)}" style="--fc:${flow.color}">
+            <span class="fs-icon">${s.icon}</span><span class="fs-name">${s.name}</span>
+            ${notesFor(s.id).length ? `<span class="fs-dot" title="Country-specific rules">${c.flag}</span>` : ""}
+          </a>`).join("")}
+      </div>
+
+      <div class="grid grid-2 mt">
+        <div class="card">
+          <h2>${step.icon} ${step.name}</h2>
+          <p>${step.what}</p>
+          <h3 class="mt">Tax & legal touchpoints</h3>
+          <ul class="list-check">${step.tax.map(t => `<li>${t}</li>`).join("")}</ul>
+        </div>
+        <div class="card">
+          ${c ? `<h2>${c.flag} ${c.name} specifics</h2>
+            ${special.length ? `<ul>${special.map(t => `<li>${t}</li>`).join("")}</ul>` : '<p class="muted small">No step-specific highlights for this country yet.</p>'}
+            ${auto.length ? `<h3 class="mt">From the country profile</h3><ul class="small">${auto.map(t => `<li>${t}</li>`).join("")}</ul>` : ""}
+            <p class="small mt"><a href="#/country/${c.code}">Open the full ${c.name} profile →</a></p>`
+          : `<h2>🌐 Pick a country</h2><p class="muted">Choose a country above to see how its rules apply at this step. Countries with a flag on a step have specific rules there.</p>`}
+          <h3 class="mt">Data you need</h3><ul class="small">${step.data.map(t => `<li>${t}</li>`).join("")}</ul>
+          <h3>Documents</h3><div class="row">${step.docs.map(d => `<span class="chip" style="cursor:default">${d}</span>`).join("")}</div>
+        </div>
+      </div>
+
+      ${scen.length ? `<h2 class="mt">🧩 Scenario exercises: ${flow.name}</h2>
+        <div class="grid grid-2">${scen.map(s => `<div class="card">
+          <div class="row"><span class="flag">${byCode[s.country].flag}</span><h3 style="margin:0">${s.title}</h3></div>
+          <p class="small">${s.story}</p>
+          <div id="scen-${s.id}"><button class="btn primary" data-scen="${s.id}">Start (${s.questions.length} question${s.questions.length > 1 ? "s" : ""})</button></div>
+        </div>`).join("")}</div>` : ""}
+      <p class="small muted mt">Lessons for each flow are in <a href="#/learn">Learn → Business flows</a>.</p>`,
+      mount() {
+        document.getElementById("flowCountry").onchange = e => { location.hash = href(flow.id, e.target.value, stepId); };
+        document.querySelectorAll("[data-scen]").forEach(b => b.onclick = () => {
+          const s = SC.find(x => x.id === b.dataset.scen);
+          runQuiz(document.getElementById("scen-" + s.id), s.questions, (score, total) => score === total ? "🎉 Perfect! You handled this scenario correctly." : "Review the explanations, then try again.");
+        });
       }
     };
   }

@@ -3,10 +3,10 @@
  * Offline: serve the cached copy.
  * Bump VERSION whenever the file list changes.
  */
-const VERSION = "taxlocale-v3";
+const VERSION = "taxlocale-v4";
 const FILES = [
   "./", "./index.html", "./manifest.webmanifest", "./css/styles.css",
-  "./js/app.js", "./js/data/countries.js", "./js/data/lessons.js",
+  "./js/app.js", "./js/data/countries.js", "./js/data/lessons.js", "./js/data/flows.js",
   "./js/deepdives/india.js", "./js/deepdives/us.js", "./js/deepdives/canada.js", "./js/deepdives/brazil.js",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png"
 ];

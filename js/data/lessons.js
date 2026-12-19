@@ -237,6 +237,85 @@ window.LESSONS = [
       { q: "Where should VAT rates and thresholds ideally live?", options: ["Hardcoded constants", "Effective-dated configuration/data", "In the UI", "In the PDF template"], answer: 1, explain: "Rates change. Store them as effective-dated data." },
       { q: "Why use an idempotency key when submitting to a clearance platform?", options: ["To encrypt data", "To avoid duplicate invoices when retrying after timeouts", "To compress XML", "It is required by GDPR"], answer: 1, explain: "Retries after network errors must not create duplicates." }
     ]
+  },
+  {
+    id: "flow-o2c", track: "flows", icon: "💰", minutes: 6,
+    title: "Order to cash: where output tax happens",
+    summary: "Follow a sale from order to cash and see where each tax rule applies.",
+    sections: [
+      { h: "The flow", html: `<div class="diagram">Quote/Order ➜ Ship ➜ Invoice ➜ Payment ➜ (Returns/Credit note) ➜ Tax return</div>
+        <p>Every step can carry tax logic. The earlier a tax decision is made, the cheaper mistakes are to fix: a wrong rate on the <b>order</b> becomes a wrong invoice, a wrong return and, in clearance countries, a rejected document.</p>` },
+      { h: "Order: decide the tax", html: `<ul>
+        <li><b>Who</b> is the customer? B2B (valid tax ID) or B2C changes the place of supply and reverse charge.</li>
+        <li><b>Where</b> is the supply? The ship-to address for goods, or the customer's location for services.</li>
+        <li><b>What</b> is sold? A product tax code (HSN/NCM or a taxability code) drives the rate.</li></ul>` },
+      { h: "Shipment and invoice", html: `<p>The <b>tax point</b> (when tax becomes due) is often the delivery date. Some countries control the movement itself (India's e-way bill, Brazil's NF-e before goods leave, Mexico's Carta Porte). The invoice is the legal record, and in clearance countries it isn't valid until the authority approves it.</p>` },
+      { h: "Payment and returns", html: `<p>Payment can trigger tax in <b>cash-accounting</b> regimes (Mexico's IVA). Customers may <b>withhold</b> taxes and pay you a net amount (India TDS, Brazil). Returns always go through a <b>credit note</b> that mirrors the original invoice's tax.</p>` }
+    ],
+    takeaways: ["Tax is decided at order time from who, where and what.", "Shipment can be a tax event on its own.", "Payments can trigger or reduce tax.", "Returns = credit notes that mirror the original."],
+    quiz: [
+      { q: "Which three facts mainly determine tax on a sales order line?", options: ["Price, colour, size", "Customer status, place of supply, product tax code", "Salesperson, discount, currency", "Warehouse, carrier, weight"], answer: 1, explain: "Who, where and what drive the tax determination." },
+      { q: "In Brazil, when can goods leave the warehouse?", options: ["Any time", "After the NF-e is authorised (or in contingency mode)", "After payment", "At month end"], answer: 1, explain: "Fiscal documents must be authorised before goods move." },
+      { q: "A customer pays your invoice net of withholding tax. What do you need to reconcile it?", options: ["Nothing", "The withholding certificate, to claim the tax withheld", "A new invoice", "A credit note"], answer: 1, explain: "The withheld amount is a tax prepayment you claim with the certificate." }
+    ]
+  },
+  {
+    id: "flow-p2p", track: "flows", icon: "🛒", minutes: 6,
+    title: "Procure to pay: recovering input tax",
+    summary: "Buying side: supplier checks, e-invoice receipt, three-way match, reverse charge and withholding.",
+    sections: [
+      { h: "The flow", html: `<div class="diagram">Supplier onboarding ➜ Purchase order ➜ Goods receipt ➜ Supplier invoice ➜ Payment ➜ Input tax claim</div>` },
+      { h: "Supplier master data is tax data", html: `<p>Validate the supplier's tax ID and registration, store whether withholding applies, and verify the bank account (Poland's white list, fraud prevention). Bad master data causes lost tax credits later.</p>` },
+      { h: "Supplier invoice: the key control", html: `<ul>
+        <li><b>Receive</b> structured e-invoices where mandated (Germany since 2025, Italy SdI, Poland KSeF, India IRN).</li>
+        <li><b>Three-way match</b>: the purchase order, goods receipt and invoice must agree on quantity, price <i>and tax</i>.</li>
+        <li><b>Recoverability</b>: input tax is recoverable only with a valid invoice and for business use. Some countries also require the supplier to have reported it (India GSTR-2B).</li>
+        <li><b>Reverse charge</b>: for foreign services and some domestic sectors, you self-assess the VAT.</li>
+        <li><b>US use tax</b>: if the vendor didn't charge sales tax, you may owe it yourself.</li></ul>` },
+      { h: "Payment", html: `<p>Withhold taxes where required and issue certificates. Some regimes make input credits depend on payment (Mexico, cash-based) or on paying within a deadline (India: 180 days).</p>` }
+    ],
+    takeaways: ["Supplier master data drives later compliance.", "Three-way match includes tax.", "Input tax is recoverable only under conditions.", "Reverse charge and use tax are self-assessed."],
+    quiz: [
+      { q: "What is a three-way match?", options: ["Three approvers sign a PO", "Matching PO, goods receipt and supplier invoice", "Three suppliers bid", "Matching three currencies"], answer: 1, explain: "It ensures you pay (and claim tax) only for what was ordered and received." },
+      { q: "In India, when can you claim input tax credit on a supplier invoice?", options: ["Always on receipt", "When it appears in your GSTR-2B (the supplier reported it)", "Only at year end", "Never for B2B"], answer: 1, explain: "Credits are matched against suppliers' filings." },
+      { q: "A US business buys taxable equipment from a vendor who charged no sales tax. What does it owe?", options: ["Nothing", "Use tax", "VAT", "Customs duty"], answer: 1, explain: "Use tax is the buyer-side counterpart to sales tax." }
+    ]
+  },
+  {
+    id: "flow-inventory", track: "flows", icon: "🏭", minutes: 5,
+    title: "Inventory & logistics: tax without a sale",
+    summary: "Transfers, transport documents, imports/exports and stock write-offs.",
+    sections: [
+      { h: "Moving goods can be a tax event", html: `<ul>
+        <li><b>Transfers between registrations</b>: India treats each state GSTIN as a separate person, so a branch transfer is a taxable supply (IGST). In the EU, moving your own goods to another member state is a deemed intra-EU supply.</li>
+        <li><b>Transport documents</b>: e-way bill (India), NF-e + CT-e + MDF-e (Brazil), Carta Porte (Mexico), DDT (Italy), e-İrsaliye (Türkiye).</li></ul>` },
+      { h: "Import & export", html: `<p>Customs classification (HS codes) drives duties and import VAT. Exports are zero-rated only with <b>proof of export</b>. Incoterms decide who is the importer of record. Postponed import VAT (e.g. UK) avoids paying tax at the border.</p>` },
+      { h: "Stock valuation and adjustments", html: `<p>Inventory cost excludes recoverable VAT but includes duties and non-recoverable taxes such as Canadian PST. Write-offs, theft or free samples can require <b>reversing input tax</b> or treating the goods as a deemed supply.</p>` }
+    ],
+    takeaways: ["Internal transfers can be taxable.", "Transport documents are tax documents in many countries.", "Proof of export protects zero-rating.", "Adjustments can reverse input tax."],
+    quiz: [
+      { q: "Why can a transfer between two warehouses of the same company be taxable?", options: ["It never is", "When the warehouses have different tax registrations (e.g. different Indian states or EU countries)", "Only if goods are damaged", "Only for food"], answer: 1, explain: "Tax registrations, not legal entities, define the parties." },
+      { q: "What keeps an export zero-rated?", options: ["A sales contract", "Proof that the goods left the country", "A discount", "Payment in foreign currency"], answer: 1, explain: "Without export evidence, domestic VAT may apply." },
+      { q: "Should recoverable VAT be included in inventory cost?", options: ["Yes", "No, only non-recoverable taxes and duties", "Only in Japan", "Only at year end"], answer: 1, explain: "Recoverable VAT is a receivable, not a cost." }
+    ]
+  },
+  {
+    id: "flow-r2r", track: "flows", icon: "📚", minutes: 5,
+    title: "Record to report: from ledger to tax return",
+    summary: "Tax accounts, reconciliations, returns, audit files and retention.",
+    sections: [
+      { h: "Design the tax ledger", html: `<p>Use separate accounts for each tax type and component (e.g. CGST / SGST / IGST, or GST / PST / QST). Map every internal tax code to an account <b>and</b> a tax return box, so returns can be produced automatically and audited.</p>` },
+      { h: "Reconcile before you file", html: `<ul>
+        <li>Tax ledger vs invoice registers</li>
+        <li>Your data vs the authority's data (cleared e-invoices, supplier filings)</li>
+        <li>The fiscal year calendar: April–March (India), July–June (Australia, Pakistan)</li></ul>` },
+      { h: "Returns, audit files and archives", html: `<p>Returns are increasingly filed via APIs (UK MTD, India GST). Authorities can ask for <b>SAF-T</b> or national audit files (Poland JPK, Brazil SPED, France FEC). Keep a complete audit trail from return box → journal → source document, and archive for 5–10+ years in a tamper-proof way.</p>` }
+    ],
+    takeaways: ["Tax code → account → return box mapping.", "Reconcile with the authority's data, not just your own.", "Audit trail and archives are legal requirements."],
+    quiz: [
+      { q: "What should every internal tax code map to?", options: ["A colour", "A ledger account and a tax return box", "A customer", "A warehouse"], answer: 1, explain: "This mapping enables automated, auditable returns." },
+      { q: "Which is an example of a national audit file?", options: ["PDF invoice", "Poland's JPK (SAF-T)", "A sales order", "An email"], answer: 1, explain: "JPK is Poland's SAF-T family." }
+    ]
   }
 ];
 
@@ -300,5 +379,16 @@ window.GLOSSARY = [
   { term: "NCM", def: "Mercosur's 8-digit product nomenclature (HS 6 digits + 2), used on Brazilian fiscal documents." },
   { term: "DIFAL", def: "Brazilian ICMS rate difference owed to the destination state on interstate sales to final consumers." },
   { term: "Split payment", def: "A mechanism where the tax portion of a payment is separated automatically and sent to the government (Brazil's reform, Poland's MPP)." },
+  { term: "Order to cash (O2C)", def: "The selling process, from customer order through shipment, invoicing and payment collection." },
+  { term: "Procure to pay (P2P)", def: "The buying process, from purchase order through goods receipt, supplier invoice and payment." },
+  { term: "Record to report (R2R)", def: "The accounting process, from journal entries through period close to financial and tax reporting." },
+  { term: "Three-way match", def: "A check that the purchase order, goods receipt and supplier invoice agree before paying." },
+  { term: "Goods receipt", def: "Recording that purchased goods have arrived. It can define the tax point for self-assessed tax." },
+  { term: "Landed cost", def: "The full cost of imported goods, including freight, duties and non-recoverable taxes." },
+  { term: "Withholding tax", def: "Tax deducted by the payer from a payment and paid to the authority on the payee's behalf." },
+  { term: "Cash accounting", def: "A VAT regime where tax becomes due or creditable when payment is made, not at invoicing." },
+  { term: "Incoterms", def: "International trade terms (e.g. EXW, DAP, DDP) defining who handles transport, risk, import duties and taxes." },
+  { term: "Proof of export", def: "Evidence that goods left the country, needed to justify zero-rating an export." },
+  { term: "Delivery note", def: "A document accompanying goods in transit. In some countries it is a regulated tax document." },
   { term: "Credit note", def: "A document that reduces or cancels a previously issued invoice." }
 ];
