@@ -396,6 +396,89 @@ window.LESSONS = [
       { q: "Which ISO 20022 message is a bank statement?", options: ["pain.001", "camt.053", "MT103", "NACHA"], answer: 1, explain: "camt.053 is the end-of-day statement; pain.001 is a payment initiation." },
       { q: "Which country's instant payment system is Pix?", options: ["India", "Brazil", "Mexico", "UK"], answer: 1, explain: "Pix is Brazil's instant payment system run by the central bank." }
     ]
+  },
+  {
+    id: "flow-ic", track: "flows", icon: "🏢", minutes: 5,
+    title: "Intercompany: transfer pricing and cross-border charges",
+    summary: "How group companies charge each other, and the tax rules that follow.",
+    sections: [
+      { h: "The flow", html: `<div class="diagram">Agreement & pricing ➜ Intercompany invoice ➜ Withholding ➜ Settlement ➜ Reconcile & eliminate ➜ TP documentation</div>` },
+      { h: "Arm's length", html: `<p>Prices between related companies must be what <b>independent parties</b> would agree. Common methods are cost plus a markup for services, resale minus for distributors, and TNMM (comparing margins). Authorities can adjust prices and tax the difference.</p>` },
+      { h: "Indirect tax and withholding still apply", html: `<ul>
+        <li>Intercompany invoices follow normal VAT/GST rules: cross-border services are usually under <b>reverse charge</b>.</li>
+        <li>Royalties, interest and some services paid abroad face <b>withholding tax</b>, reduced by tax treaties with the right forms.</li>
+        <li>India can tax supplies between related parties even without payment.</li></ul>` },
+      { h: "Documentation", html: `<p>OECD three tiers: the <b>master file</b> (group overview), the <b>local file</b> (each entity's transactions) and the <b>country-by-country report</b> (groups with revenue ≥ €750M).</p>` }
+    ],
+    takeaways: ["Price intercompany deals at arm's length and document them.", "Normal VAT/GST and withholding rules apply between group companies.", "Both sides must reconcile before elimination."],
+    quiz: [
+      { q: "What does 'arm's length' mean?", options: ["Prices set by the parent", "Prices independent parties would agree", "Prices at cost", "Prices in USD"], answer: 1, explain: "It's the core transfer pricing principle." },
+      { q: "From what group revenue is a country-by-country report required?", options: ["€50M", "€250M", "€750M", "€5B"], answer: 2, explain: "The OECD CbCR threshold is €750M consolidated revenue." }
+    ]
+  },
+  {
+    id: "flow-subs", track: "flows", icon: "☁️", minutes: 5,
+    title: "Subscriptions & digital services: tax where the customer is",
+    summary: "Location evidence, B2B vs B2C, foreign registrations and platforms.",
+    sections: [
+      { h: "The flow", html: `<div class="diagram">Identify customer & location ➜ Determine tax ➜ Register abroad ➜ Recurring billing ➜ Platforms ➜ Report</div>` },
+      { h: "B2B vs B2C", html: `<p><b>B2B</b>: the business customer usually self-assesses the tax (reverse charge), so collect and validate its tax ID. <b>B2C</b>: you charge the <b>consumer's country</b> tax, which often means registering there.</p>` },
+      { h: "Simplified registrations", html: `<p>Most countries now tax foreign digital sellers: the EU (OSS / non-Union OSS), the UK (from the first sale), India (OIDAR), Singapore (OVR), Australia, Canada, Mexico, Malaysia, Korea, Saudi Arabia and more. Thresholds vary from zero upwards.</p>` },
+      { h: "Location evidence and platforms", html: `<p>Prove where consumers are: billing address, IP, bank or card country, SIM. The EU typically needs two non-contradictory pieces. App stores and marketplaces are often <b>deemed suppliers</b> that collect the tax for you. Japan added platform taxation in 2025.</p>` }
+    ],
+    takeaways: ["B2C digital sales are taxed where the consumer is.", "Expect foreign registrations, often from the first sale.", "Keep location evidence and handle platform sales separately."],
+    quiz: [
+      { q: "A non-EU company sells e-books to consumers in five EU countries. What simplifies its VAT?", options: ["Nothing", "The non-Union OSS scheme", "US sales tax", "Customs declarations"], answer: 1, explain: "One registration and return covers EU B2C digital services." },
+      { q: "Who collects VAT on in-app purchases in many countries?", options: ["The developer always", "The app store as deemed supplier", "The bank", "The consumer"], answer: 1, explain: "Platforms are often deemed suppliers." }
+    ]
+  },
+  {
+    id: "flow-p2m", track: "flows", icon: "⚙️", minutes: 5,
+    title: "Plan to produce: manufacturing tax topics",
+    summary: "Excise duties, subcontracting and job work, bonded production and packaging taxes.",
+    sections: [
+      { h: "The flow", html: `<div class="diagram">Products & BOMs ➜ Materials ➜ Production ➜ Subcontracting ➜ Finished goods & excise ➜ Costing</div>` },
+      { h: "Excise and environmental taxes", html: `<p>Alcohol, tobacco, energy and sugary drinks often carry <b>excise duty</b>, usually due when goods leave the factory or a duty-suspension regime (EU: electronic movement documents in EMCS). Environmental taxes are growing, for example the UK Plastic Packaging Tax.</p>` },
+      { h: "Subcontracting / job work", html: `<p>Sending materials to another company for processing can be done without tax under conditions, but with <b>time limits and special returns</b> (India: 1 year for inputs, ITC-04; Brazil: specific CFOPs).</p>` },
+      { h: "Special customs programmes", html: `<p>Bonded warehouses, inward processing and programmes like Mexico's IMMEX defer or avoid duties and import VAT on materials used for export production. Tracking consumption and scrap is essential for reconciliation.</p>` }
+    ],
+    takeaways: ["Excise is often due on release from the factory.", "Job work has time limits and returns.", "Customs programmes need precise material tracking."],
+    quiz: [
+      { q: "When is excise duty typically due?", options: ["When materials are ordered", "When goods leave the factory or duty-suspension", "At year end", "When the customer pays"], answer: 1, explain: "Release for consumption triggers excise." },
+      { q: "In India, what happens if inputs sent to a job worker aren't returned within 1 year?", options: ["Nothing", "It becomes a deemed supply with GST payable", "The job worker owns them", "They are exempt"], answer: 1, explain: "The time limit converts the movement into a taxable supply." }
+    ]
+  },
+  {
+    id: "flow-exp", track: "flows", icon: "🧳", minutes: 4,
+    title: "Employee expenses: per diems, receipts and VAT recovery",
+    summary: "The tax rules behind travel and expense claims.",
+    sections: [
+      { h: "The flow", html: `<div class="diagram">Policy & per diems ➜ Capture receipts ➜ Approve ➜ Recover VAT ➜ Reimburse (payroll) ➜ Archive</div>` },
+      { h: "Allowances", html: `<p>Tax-free per-diem and mileage rates are set by each country (e.g. UK 45p/25p per mile; IRS standard mileage rate in the US). Anything above becomes <b>taxable salary</b> through payroll.</p>` },
+      { h: "Receipts as tax documents", html: `<p>To reclaim VAT you need valid tax invoices, sometimes addressed to the company. Mexico requires a CFDI and China a fapiao for deductibility. Rules on digitised receipts decide whether paper can be destroyed.</p>` },
+      { h: "Blocked categories", html: `<p>Countries block or limit VAT recovery differently: UK client entertainment, India food and catering, French employee hotel stays. VAT paid in other EU countries can be reclaimed through the EU refund procedure.</p>` }
+    ],
+    takeaways: ["Allowances above tax-free rates are taxable pay.", "Receipts must be valid tax documents.", "VAT recovery on expenses has country-specific blocks."],
+    quiz: [
+      { q: "Why might an employee's expense reimbursement go through payroll?", options: ["It never does", "Amounts above tax-free limits are taxable salary", "For bank fees", "To convert currency"], answer: 1, explain: "Excess allowances and benefits are taxable income." },
+      { q: "In Mexico, what makes a hotel expense deductible?", options: ["A photo of the bill", "A valid CFDI", "A credit card statement", "Manager approval"], answer: 1, explain: "Deductibility requires a CFDI." }
+    ]
+  },
+  {
+    id: "flow-ctax", track: "flows", icon: "🏛️", minutes: 6,
+    title: "Corporate income tax and the global minimum tax",
+    summary: "From accounting profit to tax: provisions, deferred tax, instalments and Pillar Two.",
+    sections: [
+      { h: "The flow", html: `<div class="diagram">Book-to-tax adjustments ➜ Tax provision ➜ Transfer pricing & CbCR ➜ Pillar Two ➜ Returns & instalments ➜ Audits</div>` },
+      { h: "Book profit ≠ taxable profit", html: `<p>Adjust for non-deductible expenses, exempt income, tax vs book depreciation, interest limits and losses. <b>Deferred tax</b> captures temporary differences between book and tax values. Headline rates differ: US 21% federal, UK 25%, India about 25%, Germany about 30%, Brazil 34%, UAE 9%, Singapore 17%.</p>` },
+      { h: "Pillar Two: 15% global minimum tax", html: `<p>Groups with revenue ≥ €750M must pay at least a <b>15% effective tax rate</b> in each country. Top-up taxes are collected through domestic minimum taxes (QDMTT), the income inclusion rule (IIR) or the undertaxed profits rule (UTPR). The first GloBE Information Returns are due in 2026, which means a lot of new data per entity.</p>` },
+      { h: "Paying during the year", html: `<p>Most countries require advance payments: US quarterly estimates, UK quarterly instalments for large companies, India's 15/45/75/100% schedule, Mexico's monthly provisional payments.</p>` }
+    ],
+    takeaways: ["Taxable profit comes from book profit plus adjustments.", "Deferred tax reflects temporary differences.", "Pillar Two sets a 15% floor for large groups.", "Plan for advance payments."],
+    quiz: [
+      { q: "What is the Pillar Two minimum effective tax rate?", options: ["9%", "12.5%", "15%", "21%"], answer: 2, explain: "The global minimum tax is 15% per jurisdiction." },
+      { q: "What does deferred tax represent?", options: ["Late tax payments", "Tax effects of temporary differences between book and tax values", "Tax on dividends", "VAT refunds"], answer: 1, explain: "It reconciles accounting and tax timing differences." }
+    ]
   }
 ];
 
@@ -483,5 +566,18 @@ window.GLOSSARY = [
   { term: "SEPA", def: "Single Euro Payments Area: harmonised euro credit transfers and direct debits across 36 European countries." },
   { term: "IBAN", def: "International Bank Account Number: a standard account format with country code and check digits." },
   { term: "Confirmation of payee", def: "A check that the account name matches the intended recipient before a payment is sent." },
+  { term: "Transfer pricing", def: "Rules for pricing transactions between related companies so profits are taxed where value is created." },
+  { term: "Arm's length principle", def: "The standard that related-party prices must match what independent parties would agree." },
+  { term: "CbCR", def: "Country-by-country report: profits, taxes and activity per jurisdiction for groups with revenue ≥ €750M." },
+  { term: "Pillar Two", def: "The OECD global minimum tax ensuring large groups pay at least 15% effective tax in every country." },
+  { term: "Deferred tax", def: "Tax effect of temporary differences between accounting and tax values of assets and liabilities." },
+  { term: "Tax instalments", def: "Advance payments of corporate income tax during the year (estimated, provisional or advance tax)." },
+  { term: "OIDAR", def: "India's 'online information and database access or retrieval' services, taxed when supplied by foreign providers to Indian consumers." },
+  { term: "Deemed supplier", def: "A platform or marketplace treated by law as the seller for tax purposes, responsible for collecting VAT/GST." },
+  { term: "Job work", def: "Processing of goods by another business on behalf of the owner. India allows tax-free movement within time limits." },
+  { term: "Excise duty", def: "A tax on specific goods such as alcohol, tobacco and fuel, usually due when goods leave the factory or warehouse." },
+  { term: "EMCS", def: "The EU Excise Movement and Control System for moving excise goods under duty suspension." },
+  { term: "Per diem", def: "A daily allowance for business travel. Tax-free up to rates set by each country." },
+  { term: "Fringe benefits tax", def: "Australia's employer tax on non-cash benefits given to employees, such as entertainment or cars." },
   { term: "Credit note", def: "A document that reduces or cancels a previously issued invoice." }
 ];

@@ -667,3 +667,339 @@ window.SCENARIOS.push(
     ]
   }
 );
+
+/* ======================================================================
+ * Phase 2 additions: Intercompany, Subscriptions & digital services,
+ * Plan to produce, Employee expenses, Corporate income tax
+ * ====================================================================== */
+window.FLOWS.push(
+  {
+    id: "ic", name: "Intercompany", icon: "🏢", color: "#4338ca",
+    summary: "Transactions between companies of the same group: sales, services, royalties, loans and cost recharges. Tax authorities expect them to be priced like transactions between strangers.",
+    steps: [
+      { id: "policy", name: "Agreements & pricing policy", icon: "📜",
+        what: "The group defines which entity provides what to whom, and at what price.",
+        tax: ["Arm's length principle: prices must match what independent parties would agree", "Written intercompany agreements for services, royalties, loans and cost sharing", "Choice of transfer pricing method (cost plus, resale minus, TNMM…)"],
+        data: ["Legal entities and their tax residence", "Intercompany agreements", "Markups per transaction type"],
+        docs: ["Intercompany agreement", "Transfer pricing policy"] },
+      { id: "charge", name: "Intercompany sales & recharges", icon: "🔁",
+        what: "One group company invoices another for goods, services or shared costs.",
+        tax: ["Intercompany invoices follow normal VAT/GST rules (cross-border B2B services usually reverse charge)", "Domestic VAT groups can make supplies within the group out of scope", "Free or below-cost supplies between related parties can still be taxed at market value in some countries"],
+        data: ["Counterparty entity and tax ID", "Tax treatment per intercompany transaction type"],
+        docs: ["Intercompany invoice", "Cost allocation report"] },
+      { id: "wht", name: "Withholding on cross-border payments", icon: "✂️",
+        what: "Royalties, interest, dividends and some services are paid across borders.",
+        tax: ["Withholding tax on payments to foreign group companies", "Reduced rates under tax treaties need residence certificates and forms", "Some countries add VAT or other taxes on imported services"],
+        data: ["Treaty rates per country pair and income type", "Tax residence certificates"],
+        docs: ["Withholding certificate", "Residence certificate / treaty forms"] },
+      { id: "settle", name: "Settlement & netting", icon: "💱",
+        what: "Intercompany balances are paid or netted.",
+        tax: ["FX differences on intercompany balances", "Exchange controls can limit or delay cross-border settlement", "Long-outstanding balances may be re-characterised as loans (interest expected)"],
+        data: ["Netting cycles", "Intercompany balances per currency"],
+        docs: ["Netting statement", "Payment advice"] },
+      { id: "reconcile", name: "Reconcile & eliminate", icon: "🧩",
+        what: "Both sides of each intercompany transaction must agree, and they are eliminated in group accounts.",
+        tax: ["Mismatches between the two sides create tax and audit issues", "Tax effects of eliminations in consolidated tax groups"],
+        data: ["Matching rules", "Intercompany partner codes"],
+        docs: ["Intercompany reconciliation", "Elimination entries"] },
+      { id: "docs", name: "Transfer pricing documentation", icon: "📚",
+        what: "The group proves its pricing is arm's length.",
+        tax: ["OECD three-tier documentation: master file, local file, and country-by-country report (groups with revenue ≥ €750M)", "Annual related-party disclosure forms in many countries", "Penalties for missing documentation and for adjustments"],
+        data: ["Benchmarking studies", "Segmented financials per entity"],
+        docs: ["Master file / local file", "Country-by-country report"] }
+    ]
+  },
+  {
+    id: "subs", name: "Subscriptions & digital services", icon: "☁️", color: "#9333ea",
+    summary: "Selling software, streaming, apps and online services, often to consumers worldwide. Tax is usually due where the customer is.",
+    steps: [
+      { id: "locate", name: "Identify the customer & location", icon: "📍",
+        what: "At sign-up, the business learns who and where the customer is.",
+        tax: ["B2B (valid tax ID) vs B2C changes who pays the tax", "Location evidence for consumers: billing address, IP address, bank or card country, SIM country", "Conflicting evidence must be resolved by documented rules"],
+        data: ["Customer tax ID", "Location evidence (at least two pieces where required)"],
+        docs: ["Customer account record"] },
+      { id: "determine", name: "Determine the tax", icon: "🧮",
+        what: "The rate and tax type are chosen for each subscription.",
+        tax: ["B2C: the consumer's country (or state) tax applies", "B2B: usually reverse charge; the business customer self-assesses", "Product taxability varies (e.g. SaaS taxable in some US states only)"],
+        data: ["Tax rates per country/state", "Product tax codes"],
+        docs: ["Tax determination log"] },
+      { id: "register", name: "Register in foreign tax systems", icon: "📝",
+        what: "The seller registers where it sells to consumers.",
+        tax: ["Simplified registration schemes for foreign digital sellers (e.g. EU OSS, UK, India, Singapore, Australia, Canada, Mexico)", "Thresholds differ: some countries register from the first sale", "One-stop shops let you declare many countries in one return"],
+        data: ["Registration numbers per country", "Thresholds and monitoring"],
+        docs: ["Foreign VAT/GST registrations"] },
+      { id: "bill", name: "Recurring billing", icon: "🔄",
+        what: "Subscriptions are billed monthly or yearly, with upgrades, downgrades and usage charges.",
+        tax: ["Tax recalculated when the customer's location or status changes", "Proration and credits keep the original tax treatment", "Rate changes apply from the effective date, even mid-subscription", "Invoices or receipts may need local mandatory content"],
+        data: ["Subscription plan and billing period", "Effective-dated rates"],
+        docs: ["Recurring invoice / receipt", "Credit note for downgrades"] },
+      { id: "platform", name: "Marketplaces & app stores", icon: "🛍️",
+        what: "Sales through app stores and marketplaces.",
+        tax: ["Platforms are often the 'deemed supplier' and collect the tax", "The seller still reports its own direct sales", "Commission invoices from platforms have their own VAT treatment"],
+        data: ["Sales channel per transaction"],
+        docs: ["Platform settlement reports"] },
+      { id: "report", name: "Report & recognise revenue", icon: "📊",
+        what: "Tax returns are filed in each registered country; revenue is recognised over the subscription period.",
+        tax: ["Periodic one-stop-shop or foreign VAT/GST returns", "Records of location evidence kept for years (10 years in the EU OSS)", "Revenue recognition timing differs from billing (deferred revenue)"],
+        data: ["Sales per country and rate"],
+        docs: ["OSS / foreign tax returns"] }
+    ]
+  },
+  {
+    id: "p2m", name: "Plan to produce (manufacturing)", icon: "⚙️", color: "#b45309",
+    summary: "Turning materials into products. Brings excise duties, subcontracting rules, bonded production and environmental taxes.",
+    steps: [
+      { id: "design", name: "Products, BOMs & classification", icon: "📐",
+        what: "Products and their bills of materials are defined.",
+        tax: ["Customs/tax classification of finished goods and components", "Products subject to excise or environmental taxes identified up front"],
+        data: ["HS/NCM codes", "Excise product codes", "Packaging materials"],
+        docs: ["Bill of materials", "Product master"] },
+      { id: "materials", name: "Source materials", icon: "🧱",
+        what: "Raw materials are bought or imported.",
+        tax: ["Input tax credits on materials", "Duty-free or duty-suspended imports under special programmes (bonded, inward processing)"],
+        data: ["Supplier tax status", "Customs programme authorisations"],
+        docs: ["Purchase / import documents"] },
+      { id: "produce", name: "Production orders", icon: "🏭",
+        what: "Materials are consumed and products made.",
+        tax: ["Production in bonded or excise warehouses keeps duties suspended", "Yield, scrap and waste tracked for duty and tax reconciliation"],
+        data: ["Consumption vs standard", "Scrap and by-products"],
+        docs: ["Production order", "Material consumption records"] },
+      { id: "subcon", name: "Subcontracting / job work", icon: "🤝",
+        what: "Materials are sent to another company for processing and returned.",
+        tax: ["Goods sent for processing may move without tax under conditions and time limits", "Specific documents and returns for goods at subcontractors", "Processing fees are taxable services"],
+        data: ["Goods at subcontractor, with dates", "Time limits"],
+        docs: ["Subcontracting challan / transfer note", "Subcontracting returns"] },
+      { id: "release", name: "Finished goods & excise", icon: "🚚",
+        what: "Finished products leave the factory or warehouse.",
+        tax: ["Excise duty is often due when goods leave the factory or duty-suspension", "Electronic movement documents for excise goods", "Environmental and packaging taxes on certain products"],
+        data: ["Excise rates", "Packaging weights and recycled content"],
+        docs: ["Excise movement document", "Excise return"] },
+      { id: "cost", name: "Costing & inventory valuation", icon: "💲",
+        what: "Products are valued for accounts and tax.",
+        tax: ["Non-recoverable taxes and duties are part of product cost", "Tax rules on inventory valuation methods"],
+        data: ["Cost components"],
+        docs: ["Cost roll-up", "Inventory valuation"] }
+    ]
+  },
+  {
+    id: "exp", name: "Employee expenses", icon: "🧳", color: "#0d9488",
+    summary: "Travel, meals, mileage and other costs employees pay and reclaim. Small amounts, but many country-specific tax rules.",
+    steps: [
+      { id: "policy", name: "Policy, per diems & allowances", icon: "📘",
+        what: "The company sets rules and allowance rates.",
+        tax: ["Statutory or tax-free per-diem and mileage rates differ by country (and often by destination)", "Amounts above tax-free limits become taxable salary"],
+        data: ["Per-diem and mileage rate tables (effective-dated)", "Expense categories"],
+        docs: ["Expense policy"] },
+      { id: "capture", name: "Capture receipts", icon: "📸",
+        what: "Employees submit receipts and claims.",
+        tax: ["Receipts must be valid tax documents to reclaim VAT (sometimes addressed to the company)", "Rules on accepting scanned or photographed receipts as originals", "Some countries require fiscal documents (CFDI, fapiao) for deductibility"],
+        data: ["Receipt images", "Supplier tax ID, VAT amount and rate"],
+        docs: ["Expense report", "Receipts / invoices"] },
+      { id: "approve", name: "Approve & audit", icon: "✅",
+        what: "Managers approve and finance checks the claims.",
+        tax: ["Check business purpose and attendees (entertainment rules)", "Detect duplicate or personal expenses"],
+        data: ["Approval workflow", "Audit rules"],
+        docs: ["Approval record"] },
+      { id: "vat", name: "Recover VAT", icon: "♻️",
+        what: "Input tax on eligible expenses is claimed.",
+        tax: ["Blocked or restricted categories (entertainment, hotels, meals, cars) differ by country", "VAT paid abroad can be reclaimed through refund procedures", "Credit only for business use"],
+        data: ["Recoverability rules per category and country"],
+        docs: ["Input tax entries", "Foreign VAT refund claims"] },
+      { id: "reimburse", name: "Reimburse & payroll impact", icon: "💸",
+        what: "Employees are reimbursed.",
+        tax: ["Taxable reimbursements and benefits go through payroll", "Employer taxes on benefits in some countries (e.g. fringe benefits tax)"],
+        data: ["Taxable vs non-taxable amounts per employee"],
+        docs: ["Reimbursement payment", "Payroll benefit entries"] },
+      { id: "archive", name: "Archive", icon: "🗄️",
+        what: "Receipts and claims are kept.",
+        tax: ["Retention periods apply to expense receipts too", "Digital archiving rules if paper originals are destroyed"],
+        data: ["Retention policy"],
+        docs: ["Digital receipt archive"] }
+    ]
+  },
+  {
+    id: "ctax", name: "Corporate income tax", icon: "🏛️", color: "#be123c",
+    summary: "Tax on company profits: from accounting profit to taxable profit, provisions, global minimum tax and filings.",
+    steps: [
+      { id: "adjust", name: "Book-to-tax adjustments", icon: "🔧",
+        what: "Accounting profit is converted into taxable profit.",
+        tax: ["Non-deductible expenses (fines, part of entertainment), tax-exempt income", "Tax vs book depreciation differences", "Interest limitation rules, loss carry-forward limits"],
+        data: ["Trial balance mapped to tax adjustments", "Tax depreciation and loss history"],
+        docs: ["Tax computation"] },
+      { id: "provision", name: "Tax provision (current & deferred)", icon: "🧾",
+        what: "The tax expense is estimated for the financial statements.",
+        tax: ["Current tax on taxable profit at the statutory rate (plus local or state taxes)", "Deferred tax on temporary differences between book and tax values", "Uncertain tax positions disclosed or provided for"],
+        data: ["Statutory rates per entity", "Temporary differences"],
+        docs: ["Tax provision workpapers", "Effective tax rate reconciliation"] },
+      { id: "tp", name: "Transfer pricing & CbCR", icon: "🌍",
+        what: "Profits are split across countries according to intercompany pricing.",
+        tax: ["Year-end transfer pricing adjustments to reach target margins", "Country-by-country report for groups ≥ €750M revenue", "Related-party disclosures in the tax return"],
+        data: ["Entity-level profit and loss"],
+        docs: ["CbC report", "TP adjustments"] },
+      { id: "pillar2", name: "Global minimum tax (Pillar Two)", icon: "⚖️",
+        what: "Large groups ensure at least a 15% effective tax rate in every country.",
+        tax: ["Applies to groups with consolidated revenue ≥ €750M", "Top-up taxes via a domestic minimum tax (QDMTT), the income inclusion rule (IIR) or the undertaxed profits rule (UTPR)", "GloBE Information Return: first filings due in 2026", "Many new data points per entity (covered taxes, GloBE income, substance)"],
+        data: ["Jurisdictional effective tax rates", "Payroll and tangible asset data for substance carve-outs"],
+        docs: ["GloBE Information Return", "Top-up tax returns"] },
+      { id: "file", name: "Returns & advance payments", icon: "📤",
+        what: "Returns are filed and taxes paid, often in instalments during the year.",
+        tax: ["Advance or instalment payments during the year", "Annual return deadlines and electronic filing formats", "Statutory financial statements or tax audit reports attached"],
+        data: ["Filing and instalment calendar"],
+        docs: ["Corporate tax return", "Instalment payments"] },
+      { id: "audit", name: "Audits & disputes", icon: "🔍",
+        what: "Authorities review returns and may adjust them.",
+        tax: ["Statute of limitations per country", "Mutual agreement procedures to avoid double taxation", "Documentation readiness"],
+        data: ["Audit history and open years"],
+        docs: ["Audit correspondence"] }
+    ]
+  }
+);
+
+/* Country notes for the Phase 2 flows */
+(function (extra) {
+  Object.entries(extra).forEach(([cc, flows]) => { window.FLOW_NOTES[cc] = Object.assign(window.FLOW_NOTES[cc] || {}, flows); });
+})({
+  IN: {
+    ic: { charge: ["Supplies between distinct persons or related parties can be taxed even without payment, valued under the GST valuation rules", "Services imported from a foreign group company: GST under reverse charge"], wht: ["Withholding (TDS) on payments to non-residents at domestic or treaty rates; Form 15CA/15CB"], docs: ["Accountant's transfer pricing report (Form 3CEB) every year"] },
+    subs: { register: ["Foreign suppliers of online services (OIDAR) to consumers in India register under a simplified scheme and charge 18% IGST; B2B uses reverse charge"] },
+    p2m: { subcon: ["Inputs can be sent to a job worker without GST if returned within 1 year (3 years for capital goods); otherwise it's a deemed supply from the day they were sent", "Job work return (ITC-04) filed half-yearly or annually"] },
+    exp: { vat: ["GST credit on food and catering is blocked; hotel credit needs the company's GSTIN on the invoice, registered in the hotel's state"] },
+    ctax: { provision: ["Corporate tax around 25% effective (22% optional regime + surcharge and cess)"], file: ["Advance tax in four instalments: 15% by 15 June, 45% by 15 Sept, 75% by 15 Dec, 100% by 15 March", "Tax audit report (Form 3CD) above turnover thresholds"] }
+  },
+  US: {
+    ic: { wht: ["30% withholding on certain payments to foreign persons unless a treaty reduces it (Forms W-8BEN-E, 1042-S)"], docs: ["Transfer pricing under Section 482; Form 5472 for foreign-owned US companies"] },
+    subs: { determine: ["SaaS and digital goods taxability varies by state; marketplace facilitators collect on platform sales"] },
+    p2m: { release: ["Federal excise on alcohol, tobacco and fuel; Foreign-Trade Zones defer customs duties"] },
+    exp: { policy: ["IRS standard mileage rate (set yearly); accountable plan rules keep reimbursements tax-free"], capture: ["Receipts generally required for expenses of $75 or more"] },
+    ctax: { provision: ["Federal rate 21% plus state income taxes"], file: ["Quarterly estimated tax payments"], pillar2: ["The US has not adopted Pillar Two; a 'side-by-side' approach for US-parented groups was agreed with G7 partners in 2025"] }
+  },
+  GB: {
+    ic: { charge: ["VAT grouping makes supplies between group members out of scope"], docs: ["Master file and local file required for groups with revenue ≥ €750M"] },
+    subs: { register: ["Non-established sellers of digital services to UK consumers register for UK VAT from the first sale (no threshold)"] },
+    p2m: { release: ["Plastic Packaging Tax on packaging with less than 30% recycled plastic (for producers/importers above 10 tonnes a year)"] },
+    exp: { policy: ["Approved mileage rates: 45p per mile for the first 10,000 business miles, 25p after"], vat: ["VAT on business entertainment of clients is blocked"] },
+    ctax: { provision: ["Main corporation tax rate 25%"], file: ["Large companies pay in quarterly instalments"] }
+  },
+  DE: {
+    ic: { charge: ["VAT group (Organschaft): supplies within the group are not taxable"] },
+    subs: { register: ["EU B2C digital services: VAT of the customer's member state, declared through the OSS; non-EU sellers can use the non-Union OSS scheme"], locate: ["The EU requires location evidence; two non-contradictory pieces (e.g. billing address + IP) are typically needed"] },
+    p2m: { release: ["Excise goods (alcohol, tobacco, energy) move under duty suspension with electronic documents in EMCS"] },
+    exp: { policy: ["Statutory per-diem rates for meals on business trips, by country"], vat: ["Business meals: 70% deductible for income tax, input VAT recoverable in full with a proper receipt", "Foreign EU VAT is reclaimed through the electronic refund procedure by 30 September of the following year"] },
+    ctax: { provision: ["About 30% combined: 15% corporate tax + solidarity surcharge + municipal trade tax"], file: ["Quarterly prepayments; E-Bilanz electronic balance sheet submission"] }
+  },
+  FR: {
+    subs: { register: ["OSS for EU B2C digital services (French VAT 20% for French consumers)"] },
+    exp: { vat: ["VAT on employee hotel accommodation is not recoverable; meal VAT generally is"] },
+    ctax: { provision: ["Standard corporate tax rate 25%"] }
+  },
+  BR: {
+    ic: { wht: ["Payments abroad for royalties or technical services: IRRF withholding, CIDE, and PIS/COFINS-import"], docs: ["OECD-aligned transfer pricing rules since 2024"] },
+    p2m: { release: ["IPI charged when manufactured goods leave the factory"], subcon: ["Industrialisation on order (industrialização por encomenda) with specific CFOPs for sending and returning goods"] },
+    ctax: { provision: ["34% combined: IRPJ 15% + 10% surtax + CSLL 9%"], file: ["ECF (digital tax bookkeeping) annual filing; monthly estimates or quarterly calculation"] }
+  },
+  MX: {
+    subs: { register: ["Foreign providers of digital services to Mexican consumers register with SAT and charge 16% IVA"] },
+    p2m: { materials: ["IMMEX programme: temporary import of materials for manufacturing/export without paying import VAT (with certification)"] },
+    exp: { capture: ["Expenses are deductible only with a valid CFDI: employees must request CFDIs from hotels and restaurants"] },
+    ctax: { provision: ["Corporate tax 30%"], file: ["Monthly provisional payments"] }
+  },
+  CN: {
+    ic: { wht: ["Withholding income tax and VAT on payments abroad; remittances need supporting documents"], docs: ["Contemporaneous transfer pricing documentation and related-party annual forms"] },
+    exp: { capture: ["Reimbursement and deductibility require a fapiao"] },
+    ctax: { provision: ["Standard rate 25% (reduced rates for qualifying high-tech and small enterprises)"] }
+  },
+  CA: { subs: { register: ["Simplified GST/HST registration for non-resident digital sellers; Quebec has a similar QST regime"] }, ctax: { provision: ["About 26.5% combined federal + provincial (e.g. Ontario)"] } },
+  AU: {
+    subs: { register: ["Offshore suppliers of digital services to Australian consumers register for GST when sales exceed A$75,000"] },
+    exp: { reimburse: ["Fringe benefits tax (FBT) is payable by the employer on many non-cash benefits, including entertainment"] },
+    ctax: { provision: ["30% (25% for smaller base-rate entities)"], file: ["PAYG instalments during the year"] }
+  },
+  SG: { subs: { register: ["Overseas Vendor Registration: register for GST when global turnover > S$1M and B2C sales to Singapore > S$100,000"] }, ctax: { provision: ["Corporate tax 17%"] } },
+  JP: { subs: { platform: ["Since April 2025, designated large platforms are deemed suppliers of foreign providers' B2C digital services for consumption tax"] }, exp: { capture: ["Input credit on expenses requires qualified invoices"] }, ctax: { provision: ["Effective rate about 30% (national + local taxes)"] } },
+  MY: { subs: { register: ["Foreign digital service providers register and charge 8% service tax"] } },
+  ID: { subs: { register: ["Foreign digital providers appointed by DJP collect 11–12% VAT on digital products"] } },
+  KR: { subs: { register: ["Foreign digital service providers use simplified VAT registration and charge 10% VAT"] } },
+  VN: { subs: { register: ["Foreign suppliers without a permanent establishment register through the tax authority's e-portal for e-commerce and digital services"] } },
+  SA: { subs: { register: ["Non-resident suppliers of electronic services to consumers must register for VAT (no threshold)"] }, ctax: { provision: ["Corporate income tax 20% on foreign-owned shares; Zakat (2.5%) for Saudi/GCC-owned shares"] } },
+  AE: { ctax: { provision: ["Corporate tax 9% above AED 375,000; Pillar Two domestic minimum top-up tax for large groups from 2025"] } },
+  IT: { ctax: { provision: ["IRES 24% + regional IRAP (around 3.9%)"] } },
+  ES: { ctax: { provision: ["Standard corporate tax rate 25%"] } },
+  PL: { ctax: { provision: ["CIT 19% (9% for small taxpayers)"] } }
+});
+
+window.SCENARIOS.push(
+  {
+    id: "ic-mgmt-fee", country: "GB", flow: "ic", title: "Management fees to a German subsidiary",
+    story: "A UK parent company charges its German subsidiary an annual management fee for HR, IT and finance support.",
+    questions: [
+      { q: "How is VAT handled on the UK invoice?", options: ["UK VAT 20%", "No VAT, with reverse charge: the German subsidiary self-assesses German VAT", "German VAT charged by the UK company", "Services between group companies are always VAT-free"], answer: 1, explain: "Cross-border B2B services are taxed where the customer is, under reverse charge." },
+      { q: "What must the fee be based on?", options: ["Whatever the group wants", "The arm's length principle (e.g. cost plus a markup), supported by documentation", "Zero, to avoid tax", "The subsidiary's cash balance"], answer: 1, explain: "Transfer pricing rules require arm's length pricing and documentation." }
+    ]
+  },
+  {
+    id: "in-royalty", country: "IN", flow: "ic", title: "A royalty to the US parent",
+    story: "An Indian subsidiary pays its US parent a royalty for using the group's brand and software.",
+    questions: [
+      { q: "Which taxes must the Indian company consider?", options: ["None", "Withholding tax (TDS) at the domestic or treaty rate, plus GST under reverse charge on the imported service", "Only US tax", "Customs duty"], answer: 1, explain: "Cross-border royalties attract withholding tax, and imported services attract reverse-charge GST." }
+    ]
+  },
+  {
+    id: "eu-saas-b2c", country: "FR", flow: "subs", title: "A US app sells to French consumers",
+    story: "A US company sells a $10/month app subscription directly to consumers in France and Germany.",
+    questions: [
+      { q: "Which VAT applies to a French consumer?", options: ["No VAT, because the seller is in the US", "French VAT (20%)", "German VAT", "US sales tax"], answer: 1, explain: "B2C digital services are taxed in the consumer's country." },
+      { q: "How can the US seller declare VAT for several EU countries?", options: ["Register separately everywhere", "The non-Union OSS scheme: one registration and one return for all EU consumer sales", "It can't sell in the EU", "Through US sales tax returns"], answer: 1, explain: "The non-Union OSS simplifies EU VAT for non-EU digital sellers." },
+      { q: "How does the seller prove the customer is in France?", options: ["Ask the customer once", "Collect location evidence, e.g. billing address and IP or bank country, that doesn't contradict", "Assume the US", "Use the currency"], answer: 1, explain: "EU rules rely on location evidence, typically two non-contradictory pieces." }
+    ]
+  },
+  {
+    id: "sg-ovr", country: "SG", flow: "subs", title: "A streaming service grows in Singapore",
+    story: "An overseas streaming company has S$5M global turnover and S$300,000 of sales to Singapore consumers.",
+    questions: [
+      { q: "What must it do?", options: ["Nothing, because it's foreign", "Register under Overseas Vendor Registration and charge 9% GST", "Pay customs duty", "Ask consumers to pay GST themselves"], answer: 1, explain: "Both thresholds (global > S$1M, B2C to Singapore > S$100k) are exceeded." }
+    ]
+  },
+  {
+    id: "in-jobwork", country: "IN", flow: "p2m", title: "Inputs stuck at a job worker",
+    story: "A manufacturer sent raw materials to a job worker 14 months ago without paying GST. They haven't come back.",
+    questions: [
+      { q: "What is the GST consequence?", options: ["None", "Deemed supply on the day they were sent: GST payable, with interest", "Only a penalty letter", "The job worker pays the GST"], answer: 1, explain: "Inputs must return within 1 year. Otherwise it's treated as a supply from the original dispatch date." }
+    ]
+  },
+  {
+    id: "gb-plastic", country: "GB", flow: "p2m", title: "Plastic packaging",
+    story: "A UK food manufacturer produces 50 tonnes of plastic packaging a year containing 20% recycled plastic.",
+    questions: [
+      { q: "Does Plastic Packaging Tax apply?", options: ["No", "Yes: it has less than 30% recycled content and the producer is above the 10-tonne threshold", "Only on exports", "Only for drinks"], answer: 1, explain: "PPT applies to plastic packaging with less than 30% recycled plastic." }
+    ]
+  },
+  {
+    id: "gb-mileage", country: "GB", flow: "exp", title: "12,000 business miles",
+    story: "A UK employee drives 12,000 business miles in their own car this tax year.",
+    questions: [
+      { q: "What is the maximum tax-free mileage allowance?", options: ["£5,400", "£5,000", "£3,000", "£6,000"], answer: 1, explain: "10,000 × 45p = £4,500 plus 2,000 × 25p = £500, so £5,000 in total." }
+    ]
+  },
+  {
+    id: "in-meals", country: "IN", flow: "exp", title: "Team lunch and a hotel stay",
+    story: "An employee of a Maharashtra-registered company takes the team to lunch and stays two nights at a hotel in Karnataka. The company has no GST registration in Karnataka.",
+    questions: [
+      { q: "Can the company claim GST credit on the lunch?", options: ["Yes, in full", "No, credit on food and catering is blocked", "Only 50%", "Only if paid by card"], answer: 1, explain: "Food and beverages are a blocked credit." },
+      { q: "And on the Karnataka hotel bill (CGST + SGST)?", options: ["Yes, always", "Not in practice: credit needs a GSTIN registered in Karnataka on the invoice", "Only if over ₹7,500", "Yes, via IGST"], answer: 1, explain: "Intra-state hotel tax can only be credited by a registration in that state." }
+    ]
+  },
+  {
+    id: "p2-topup", country: "DE", flow: "ctax", title: "A low-taxed subsidiary",
+    story: "A group with €2 billion revenue has a subsidiary with a 10% effective tax rate under the global minimum tax rules.",
+    questions: [
+      { q: "What happens under Pillar Two?", options: ["Nothing", "A top-up tax of about 5 percentage points brings the rate to 15%", "The subsidiary must close", "The rate becomes 25%"], answer: 1, explain: "Top-up tax (via a domestic minimum tax, IIR or UTPR) lifts the effective rate to 15%." }
+    ]
+  },
+  {
+    id: "in-advance", country: "IN", flow: "ctax", title: "Advance tax instalments",
+    story: "An Indian company expects ₹1 crore of tax for the year.",
+    questions: [
+      { q: "How much must be paid in total by 15 September?", options: ["₹15 lakh", "₹45 lakh", "₹75 lakh", "₹1 crore"], answer: 1, explain: "Cumulative instalments: 15% by June, 45% by September, 75% by December, 100% by March." }
+    ]
+  }
+);
