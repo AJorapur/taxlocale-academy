@@ -265,6 +265,29 @@ table.mini td, table.mini th { padding: 6px 8px; }
 .fs-dot { position: absolute; top: 6px; right: 8px; font-size: 14px; }
 .flow-arrow { align-self: center; color: var(--muted); font-size: 18px; }
 
+.gcard-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+.gcard { perspective: 1000px; height: 200px; cursor: pointer; }
+.gcard-inner { position: relative; width: 100%; height: 100%; transition: transform .45s; transform-style: preserve-3d; }
+.gcard.flipped .gcard-inner { transform: rotateY(180deg); }
+.gcard-face {
+  position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 16px; padding: 14px 16px;
+  display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--border); box-shadow: var(--shadow);
+}
+.gfront { border-top: 4px solid var(--primary); }
+.gcard.known .gfront { border-top-color: var(--good); background: linear-gradient(180deg, var(--good-soft), var(--panel) 60%); }
+.gback { transform: rotateY(180deg); border-top: 4px solid var(--accent); }
+.gcard-top { display: flex; justify-content: space-between; font-size: .72rem; color: var(--muted); font-weight: 600; }
+.gcard-term { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 1.3rem; font-weight: 700; color: var(--primary); }
+.gcard.known .gcard-term { color: var(--good); }
+.gcard-term.small-term { flex: 0; font-size: .95rem; justify-content: flex-start; margin-bottom: 4px; }
+.gcard-hint { text-align: center; font-size: .75rem; color: var(--muted); }
+.gcard.known .gcard-hint { color: var(--good); font-weight: 600; }
+.gcard-def { flex: 1; font-size: .88rem; overflow: auto; }
+.gcard-actions { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 6px; }
+.know-yes { border-color: var(--good); color: var(--good); }
+.know-no { border-color: var(--warn); color: var(--warn); }
+.flash-face.front > div { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+
 /* Responsive */
 @media (max-width: 860px) {
   .sidebar { position: fixed; left: -260px; z-index: 30; transition: left .2s; box-shadow: var(--shadow); }

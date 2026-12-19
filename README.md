@@ -20,7 +20,8 @@ python3 -m http.server 8765   # then open http://localhost:8765
 - **Compare**: side-by-side table for up to 5 countries
 - **Mandate timeline**: upcoming e-invoicing milestones, positioned against today's date
 - **Dev labs**: rounding lab (per-line vs per-invoice, rounding modes, tax-inclusive), format lab, tax ID checker (regex + ABN/CNPJ checksums)
-- **Quiz**: concept, country and mixed modes; **Glossary** with flashcards
+- **Quiz**: concept, country and mixed modes
+- **Learning cards**: 71 flip cards in 5 categories, "I know this / still learning" tracking, study mode and list view
 - Progress, checklists and theme are saved in `localStorage`
 
 ## Structure

@@ -14,7 +14,7 @@
   /* ---------- persistence ---------- */
   const KEY = "taxlocale.v1";
   const state = Object.assign(
-    { lessonsDone: {}, viewed: {}, quizBest: {}, quizzesTaken: 0, checklist: {}, compare: ["IN", "DE", "US", "JP"], theme: null },
+    { lessonsDone: {}, viewed: {}, quizBest: {}, quizzesTaken: 0, checklist: {}, cardsKnown: {}, compare: ["IN", "DE", "US", "JP"], theme: null },
     JSON.parse(localStorage.getItem(KEY) || "{}")
   );
   const save = () => { localStorage.setItem(KEY, JSON.stringify(state)); renderProgressMini(); };
@@ -795,56 +795,188 @@
     };
   }
 
+  /* ---------- glossary: learning cards ---------- */
+  const GCATS = {
+    basics: { name: "Tax basics", icon: "🧾", link: "#/lesson/indirect-tax-101" },
+    einv: { name: "E-invoicing & reporting", icon: "⚡", link: "#/lesson/einvoicing-models" },
+    country: { name: "Country systems", icon: "🗺️" },
+    flows: { name: "Business flows", icon: "🔄", link: "#/flows" },
+    loc: { name: "Localization & data", icon: "🌐", link: "#/lesson/locale-formats" }
+  };
+  const GMETA = {
+    "VAT": ["basics"], "GST": ["basics"], "Sales tax": ["basics"], "Input tax": ["basics"], "Output tax": ["basics"],
+    "Reverse charge": ["basics"], "Place of supply": ["basics"], "Zero-rated": ["basics"], "Exempt": ["basics"], "Tax point": ["basics"],
+    "Credit note": ["basics"], "Withholding tax": ["basics"], "Cash accounting": ["basics"], "Split payment": ["basics"],
+    "E-invoice": ["einv"], "CTC": ["einv"], "Clearance": ["einv"], "Post-audit": ["einv"], "Peppol": ["einv"], "Access Point": ["einv"],
+    "5-corner model": ["einv"], "EN 16931": ["einv"], "UBL": ["einv"], "CII": ["einv"], "SAF-T": ["einv"],
+    "Factur-X / ZUGFeRD": ["country", "FR"], "XRechnung": ["country", "DE"], "SdI": ["country", "IT"], "FatturaPA": ["country", "IT"],
+    "CFDI": ["country", "MX"], "PAC": ["country", "MX"], "NF-e": ["country", "BR"], "CBS / IBS": ["country", "BR"], "KSeF": ["country", "PL"],
+    "IRN": ["country", "IN"], "FATOORA": ["country", "SA"], "Fapiao": ["country", "CN"], "QIS": ["country", "JP"], "MTD": ["country", "GB"],
+    "SII": ["country", "ES"], "VeriFactu": ["country", "ES"], "OSS": ["country", "EU"], "ViDA": ["country", "EU"],
+    "Economic nexus": ["country", "US"], "Use tax": ["country", "US"], "HSN code": ["country", "IN"], "SAC code": ["country", "IN"],
+    "CGST / SGST": ["country", "IN"], "UTGST": ["country", "IN"], "IGST": ["country", "IN"], "E-way bill": ["country", "IN"], "LUT": ["country", "IN"],
+    "HST": ["country", "CA"], "QST": ["country", "CA"], "PST": ["country", "CA"], "ICMS": ["country", "BR"], "Por dentro": ["country", "BR"],
+    "CFOP": ["country", "BR"], "NCM": ["country", "BR"], "DIFAL": ["country", "BR"],
+    "Order to cash (O2C)": ["flows"], "Procure to pay (P2P)": ["flows"], "Record to report (R2R)": ["flows"], "Three-way match": ["flows"],
+    "Goods receipt": ["flows"], "Landed cost": ["flows"], "Incoterms": ["flows"], "Proof of export": ["flows"], "Delivery note": ["flows"],
+    "ISO 4217": ["loc"], "CLDR": ["loc"]
+  };
+  function gInfo(g) {
+    const [cat = "basics", cc] = GMETA[g.term] || [];
+    const country = byCode[cc];
+    const flag = country ? country.flag : cc === "EU" ? "🇪🇺" : "";
+    const link = country ? `#/country/${cc}` : GCATS[cat].link || "";
+    const linkText = country ? `${country.name} profile →` : cat === "flows" ? "Business flows →" : "Related lesson →";
+    return { cat, flag, link, linkText, known: !!state.cardsKnown[g.term] };
+  }
+
   function pageGlossary(_, query) {
+    state.cardsKnown = state.cardsKnown || {};
     const q0 = query.get("q") || "";
-    const view = query.get("view") || "list";
-    if (view === "cards") {
-      let deck = shuffle(G), idx = 0;
+    const view = query.get("view") || "grid";
+    const cat = GCATS[query.get("cat")] ? query.get("cat") : "all";
+    const show = ["learning", "known"].includes(query.get("show")) ? query.get("show") : "all";
+    const knownCount = G.filter(g => state.cardsKnown[g.term]).length;
+    const link = (c, s, v = "grid") => `#/glossary?view=${v}${c !== "all" ? "&cat=" + c : ""}${s !== "all" ? "&show=" + s : ""}`;
+    const inScope = g => (cat === "all" || gInfo(g).cat === cat) && (show === "all" || (show === "known") === !!state.cardsKnown[g.term]);
+    const header = `
+      <div class="row"><h1 style="margin:0">Learning cards</h1><span class="spacer"></span>
+        ${view === "study" ? `<a class="btn" href="${link(cat, show)}">🗂️ All cards</a>` : `<a class="btn primary" href="${link(cat, show === "all" ? "learning" : show, "study")}">🃏 Study mode</a>`}
+        ${view === "list" ? `<a class="btn" href="${link(cat, show)}">🗂️ Cards</a>` : `<a class="btn" href="${link(cat, show, "list")}">📋 List</a>`}
+      </div>
+      <div class="row mt"><div class="bar" style="flex:1;max-width:420px"><div style="width:${pct(knownCount, G.length)}%;background:var(--good)"></div></div>
+        <span class="small"><b>${knownCount}</b> of ${G.length} mastered</span>
+        ${knownCount ? '<button class="btn small" id="gReset">↺ Reset</button>' : ""}</div>
+      <div class="row mt">
+        <a class="chip ${cat === "all" ? "on" : ""}" href="${link("all", show, view)}">All (${G.length})</a>
+        ${Object.entries(GCATS).map(([k, c]) => `<a class="chip ${k === cat ? "on" : ""}" href="${link(k, show, view)}">${c.icon} ${c.name} (${G.filter(g => gInfo(g).cat === k).length})</a>`).join("")}
+      </div>
+      <div class="row mt">
+        ${[["all", "All"], ["learning", "↻ Still learning"], ["known", "✓ Mastered"]].map(([k, n]) => `<a class="chip ${k === show ? "on" : ""}" href="${link(cat, k, view)}">${n}</a>`).join("")}
+        ${view !== "study" ? `<span class="spacer"></span><input type="text" id="gq" placeholder="Search terms…" value="${esc(q0)}" style="width:220px"/>` : ""}
+      </div>`;
+    const bindReset = () => { const r = document.getElementById("gReset"); if (r) r.onclick = () => { state.cardsKnown = {}; save(); render(); }; };
+    const bindSearch = sel => {
+      const inp = document.getElementById("gq"); if (!inp) return;
+      const f = () => { const q = inp.value.toLowerCase(); document.querySelectorAll(sel).forEach(el => { el.style.display = el.dataset.t.includes(q) ? "" : "none"; }); };
+      inp.oninput = f; f();
+    };
+
+    /* Study mode: one card at a time */
+    if (view === "study") {
+      let deck = shuffle(G.filter(inScope)), idx = 0;
       return {
-        html: `
-          <div class="row"><h1>Flashcards</h1><span class="spacer"></span><a class="btn" href="#/glossary">📖 List view</a></div>
-          <p class="muted">Click the card to flip it. Use ← → keys to move.</p>
-          <div class="flashcard mt" id="fc"><div class="flash-inner"><div class="flash-face front" id="fcF"></div><div class="flash-face back" id="fcB"></div></div></div>
-          <div class="row mt" style="justify-content:center">
-            <button class="btn" id="fcPrev">← Prev</button><span class="small muted" id="fcN"></span>
-            <button class="btn" id="fcNext">Next →</button><button class="btn" id="fcShuf">🔀 Shuffle</button>
-          </div>`,
+        html: header + `
+          <p class="muted small mt">Tap the card to flip it. Mark each one, and mastered cards drop out of "Still learning". Keys: ← → to move, space to flip.</p>
+          <div id="studyBox"></div>`,
         mount() {
-          const card = document.getElementById("fc");
-          const show = () => {
-            card.classList.remove("flipped");
-            document.getElementById("fcF").textContent = deck[idx].term;
-            document.getElementById("fcB").textContent = deck[idx].def;
-            document.getElementById("fcN").textContent = `${idx + 1} / ${deck.length}`;
+          bindReset();
+          const box = document.getElementById("studyBox");
+          const draw = () => {
+            if (!deck.length) {
+              box.innerHTML = `<div class="card mt" style="text-align:center"><h2>🎉 Nothing left here</h2><p class="muted">${show === "learning" ? "You've mastered every card in this set!" : "No cards match this filter."}</p>
+                <a class="btn" href="${link(cat, "all", "study")}">Study all cards</a></div>`;
+              return;
+            }
+            const g = deck[idx], info = gInfo(g);
+            box.innerHTML = `
+              <div class="flashcard mt" id="fc"><div class="flash-inner">
+                <div class="flash-face front"><div><div class="small muted">${GCATS[info.cat].icon} ${GCATS[info.cat].name} ${info.flag}</div><div>${g.term}</div></div></div>
+                <div class="flash-face back"><div>${g.def}${info.link ? `<div class="small mt"><a href="${info.link}">${info.linkText}</a></div>` : ""}</div></div>
+              </div></div>
+              <div class="row mt" style="justify-content:center">
+                <button class="btn" id="fcPrev">←</button>
+                <button class="btn know-no" id="fcLearn">↻ Still learning</button>
+                <button class="btn know-yes" id="fcKnow">✓ I know this</button>
+                <button class="btn" id="fcNext">→</button>
+              </div>
+              <p class="small muted" style="text-align:center">${idx + 1} / ${deck.length} ${info.known ? "· ✓ mastered" : ""}</p>`;
+            const card = box.querySelector("#fc");
+            card.onclick = e => { if (!e.target.closest("a")) card.classList.toggle("flipped"); };
+            box.querySelector("#fcPrev").onclick = () => { idx = (idx - 1 + deck.length) % deck.length; draw(); };
+            box.querySelector("#fcNext").onclick = () => { idx = (idx + 1) % deck.length; draw(); };
+            box.querySelector("#fcKnow").onclick = () => {
+              state.cardsKnown[g.term] = true; save();
+              if (show === "learning") { deck.splice(idx, 1); if (idx >= deck.length) idx = 0; } else idx = (idx + 1) % deck.length;
+              draw();
+            };
+            box.querySelector("#fcLearn").onclick = () => {
+              delete state.cardsKnown[g.term]; save();
+              if (show === "known") { deck.splice(idx, 1); if (idx >= deck.length) idx = 0; } else idx = (idx + 1) % deck.length;
+              draw();
+            };
           };
-          card.onclick = () => card.classList.toggle("flipped");
-          document.getElementById("fcPrev").onclick = () => { idx = (idx - 1 + deck.length) % deck.length; show(); };
-          document.getElementById("fcNext").onclick = () => { idx = (idx + 1) % deck.length; show(); };
-          document.getElementById("fcShuf").onclick = () => { deck = shuffle(G); idx = 0; show(); };
           const keys = e => {
-            if (!document.getElementById("fc")) return document.removeEventListener("keydown", keys);
-            if (e.key === "ArrowRight") document.getElementById("fcNext").click();
-            if (e.key === "ArrowLeft") document.getElementById("fcPrev").click();
-            if (e.key === " " && e.target === document.body) { e.preventDefault(); card.classList.toggle("flipped"); }
+            if (!document.getElementById("studyBox")) return document.removeEventListener("keydown", keys);
+            const b = id => document.getElementById(id);
+            if (e.key === "ArrowRight" && b("fcNext")) b("fcNext").click();
+            if (e.key === "ArrowLeft" && b("fcPrev")) b("fcPrev").click();
+            if (e.key === " " && e.target === document.body && b("fc")) { e.preventDefault(); b("fc").classList.toggle("flipped"); }
           };
           document.addEventListener("keydown", keys);
-          show();
+          draw();
         }
       };
     }
-    const sorted = G.slice().sort((a, b) => a.term.localeCompare(b.term));
+
+    const items = G.filter(inScope).sort((a, b) => a.term.localeCompare(b.term));
+    const dataT = g => esc((g.term + " " + g.def).toLowerCase());
+
+    /* List view */
+    if (view === "list") {
+      return {
+        html: header + `<div class="card mt"><dl class="kv" id="glist">${items.map(g => `<dt data-t="${dataT(g)}"><b style="color:var(--text)">${gInfo(g).known ? "✓ " : ""}${g.term}</b> ${gInfo(g).flag}</dt><dd data-t="${dataT(g)}">${g.def}</dd>`).join("")}</dl></div>`,
+        mount() { bindReset(); bindSearch("#glist [data-t]"); }
+      };
+    }
+
+    /* Grid of flip cards (default) */
     return {
-      html: `
-        <div class="row"><h1>Glossary</h1><span class="spacer"></span><a class="btn primary" href="#/glossary?view=cards">🃏 Flashcards</a></div>
-        <input type="text" id="gq" placeholder="Filter ${G.length} terms…" value="${esc(q0)}" style="width:100%;max-width:400px" class="mt"/>
-        <div class="card mt"><dl class="kv" id="glist">${sorted.map(g => `<dt data-t="${esc((g.term + " " + g.def).toLowerCase())}"><b style="color:var(--text)">${g.term}</b></dt><dd data-t="${esc((g.term + " " + g.def).toLowerCase())}">${g.def}</dd>`).join("")}</dl></div>`,
+      html: header + `
+        <p class="muted small mt">Tap a card to reveal the meaning, then mark whether you know it.</p>
+        <div class="gcard-grid mt" id="gGrid">
+          ${items.map(g => { const info = gInfo(g); return `
+            <div class="gcard ${info.known ? "known" : ""}" data-t="${dataT(g)}" data-term="${esc(g.term)}">
+              <div class="gcard-inner">
+                <div class="gcard-face gfront">
+                  <div class="gcard-top"><span>${GCATS[info.cat].icon} ${GCATS[info.cat].name}</span><span>${info.flag}</span></div>
+                  <div class="gcard-term">${g.term}</div>
+                  <div class="gcard-hint">${info.known ? "✓ Mastered" : "Tap to reveal"}</div>
+                </div>
+                <div class="gcard-face gback">
+                  <div class="gcard-term small-term">${g.term}</div>
+                  <div class="gcard-def">${g.def}</div>
+                  <div class="gcard-actions">
+                    ${info.link ? `<a href="${info.link}" class="small">${info.linkText}</a>` : "<span></span>"}
+                    <span><button class="btn small know-no" data-act="learn">↻</button> <button class="btn small know-yes" data-act="know">✓ Know</button></span>
+                  </div>
+                </div>
+              </div>
+            </div>`; }).join("") || '<p class="muted">No cards match this filter.</p>'}
+        </div>`,
       mount() {
-        const inp = document.getElementById("gq");
-        const filter = () => {
-          const q = inp.value.toLowerCase();
-          document.querySelectorAll("#glist [data-t]").forEach(el => { el.style.display = el.dataset.t.includes(q) ? "" : "none"; });
-        };
-        inp.oninput = filter; filter();
+        bindReset(); bindSearch("#gGrid .gcard");
+        document.querySelectorAll("#gGrid .gcard").forEach(card => {
+          card.addEventListener("click", e => {
+            if (e.target.closest("a")) return;
+            const act = e.target.closest("[data-act]");
+            if (act) {
+              e.stopPropagation();
+              const t = card.dataset.term;
+              if (act.dataset.act === "know") state.cardsKnown[t] = true; else delete state.cardsKnown[t];
+              save();
+              card.classList.toggle("known", !!state.cardsKnown[t]);
+              card.querySelector(".gcard-hint").textContent = state.cardsKnown[t] ? "✓ Mastered" : "Tap to reveal";
+              card.classList.remove("flipped");
+              const n = G.filter(g => state.cardsKnown[g.term]).length;
+              document.querySelector("#app .bar > div").style.width = pct(n, G.length) + "%";
+              document.querySelector("#app .bar + span").innerHTML = `<b>${n}</b> of ${G.length} mastered`;
+              if (show !== "all") setTimeout(() => { card.style.display = "none"; }, 250);
+              return;
+            }
+            card.classList.toggle("flipped");
+          });
+        });
       }
     };
   }
