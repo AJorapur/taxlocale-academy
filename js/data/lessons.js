@@ -316,6 +316,86 @@ window.LESSONS = [
       { q: "What should every internal tax code map to?", options: ["A colour", "A ledger account and a tax return box", "A customer", "A warehouse"], answer: 1, explain: "This mapping enables automated, auditable returns." },
       { q: "Which is an example of a national audit file?", options: ["PDF invoice", "Poland's JPK (SAF-T)", "A sales order", "An email"], answer: 1, explain: "JPK is Poland's SAF-T family." }
     ]
+  },
+  {
+    id: "flow-h2r", track: "flows", icon: "👥", minutes: 6,
+    title: "Hire to retire: payroll localization",
+    summary: "Why payroll is usually the hardest part of localizing a business system.",
+    sections: [
+      { h: "The flow", html: `<div class="diagram">Hire ➜ Time & absence ➜ Payroll (gross-to-net) ➜ Payslip & payment ➜ Statutory reporting ➜ Exit</div>
+        <p>Indirect tax rules are similar from country to country. Payroll rules are <b>completely national</b>: income tax tables, social security, statutory bonuses, leave rules and filings all differ, and they change every year.</p>` },
+      { h: "Gross-to-net", html: `<p>Every payroll turns gross pay into net pay:</p>
+        <div class="diagram">Gross pay + taxable benefits − employee social security − income tax withholding − other deductions = Net pay</div>
+        <p>On top of that, the employer pays its own contributions, such as US FICA matching, UK employer NI or Brazil's FGTS. Rates, ceilings and thresholds are <b>effective-dated</b> and often change on the tax year start, which isn't always 1 January (UK 6 April, India 1 April, Australia 1 July).</p>` },
+      { h: "Real-time and monthly reporting", html: `<ul>
+        <li><b>UK</b>: a Full Payment Submission on or before every payday</li>
+        <li><b>Australia</b>: Single Touch Payroll with every pay run</li>
+        <li><b>Brazil</b>: eSocial events (even before an employee starts)</li>
+        <li><b>France</b>: monthly DSN · <b>Norway</b>: monthly A-melding</li>
+        <li><b>Mexico</b>: a stamped payroll CFDI for every payment</li></ul>` },
+      { h: "Statutory extras", html: `<p>13th-month salary (Brazil and others), aguinaldo (Mexico), end-of-service benefits (Saudi Arabia, UAE), gratuity (India), severance accruals (Italy's TFR) and mandatory pension schemes. These are legal obligations, not optional HR features.</p>` }
+    ],
+    takeaways: ["Payroll rules are fully national and change yearly.", "Gross-to-net with effective-dated rates and ceilings.", "Many countries require real-time or monthly payroll filings.", "Statutory bonuses and severance are legal requirements."],
+    quiz: [
+      { q: "When must a UK employer send the Full Payment Submission?", options: ["Annually", "On or before each payday", "Quarterly", "Only for new staff"], answer: 1, explain: "Real Time Information requires the FPS on or before payment." },
+      { q: "What does 'gross-to-net' mean?", options: ["Converting currencies", "Calculating net pay from gross pay by deducting taxes and contributions", "Sales minus costs", "Invoice total minus VAT"], answer: 1, explain: "It's the core payroll calculation." },
+      { q: "Which country requires a stamped fiscal document (CFDI) for every salary payment?", options: ["Germany", "Mexico", "Japan", "Canada"], answer: 1, explain: "Payroll CFDIs are stamped by a PAC, just like sales invoices." }
+    ]
+  },
+  {
+    id: "flow-pos", track: "flows", icon: "🏪", minutes: 5,
+    title: "Retail & POS fiscalization",
+    summary: "Certified cash registers, signed receipts and real-time reporting of consumer sales.",
+    sections: [
+      { h: "What is fiscalization?", html: `<p>Consumer sales are often paid in cash and easy to hide, so many countries require <b>certified POS systems</b> that make every transaction tamper-proof and visible to the tax authority.</p>
+        <div class="diagram">Register device ➜ Sale & receipt ➜ Sign / report ➜ Daily close (Z-report) ➜ Audit export</div>` },
+      { h: "The main models", html: `<ul>
+        <li><b>Security device signs each transaction</b>: Germany's TSE (KassenSichV)</li>
+        <li><b>Real-time reporting per receipt</b>: Slovakia's eKasa, Pakistan's FBR integration, Brazil's NFC-e authorisation</li>
+        <li><b>Daily totals transmitted</b>: Italy's telematic registers (RT)</li>
+        <li><b>Certified software with hash chains</b>: France (NF525 or equivalent), Portugal, Spain (VeriFactu)</li>
+        <li><b>B2C e-invoice / simplified invoice reporting</b>: Saudi Arabia (within 24 hours), Mexico's global CFDI</li></ul>` },
+      { h: "Design rules", html: `<p>Never delete or edit a transaction: voids and refunds are <b>new</b> signed records. Support offline mode with later upload. Make Z-reports non-resettable. Keep journals exportable in the official audit format.</p>` }
+    ],
+    takeaways: ["Many countries require certified, signed or reported POS transactions.", "Voids and refunds are new records, never deletions.", "Plan offline mode and audit exports."],
+    quiz: [
+      { q: "What does Germany's TSE do?", options: ["Prints receipts", "Cryptographically signs every POS transaction", "Accepts card payments", "Calculates discounts"], answer: 1, explain: "The technical security device makes transactions tamper-evident." },
+      { q: "A cashier made a mistake. How should the POS correct the sale?", options: ["Delete the transaction", "Record a void/refund as a new signed transaction", "Edit the amount", "Reset the Z-report"], answer: 1, explain: "Fiscal journals must stay complete and unchangeable." }
+    ]
+  },
+  {
+    id: "flow-a2r", track: "flows", icon: "🏗️", minutes: 5,
+    title: "Acquire to retire: fixed assets and tax",
+    summary: "Tax vs book depreciation, capital goods VAT adjustments and asset disposals.",
+    sections: [
+      { h: "The flow", html: `<div class="diagram">Acquire & capitalise ➜ Depreciate ➜ Adjust over time ➜ Transfer ➜ Dispose ➜ Registers</div>` },
+      { h: "Several depreciation books", html: `<p>One asset, several values: <b>local accounting</b> (book), <b>tax</b> (statutory rates, accelerated or immediate expensing) and often <b>group reporting</b> (IFRS / US GAAP). Examples: US MACRS and bonus depreciation, India's block-of-assets method, Germany's immediate write-off for low-value assets, Poland's statutory rate list.</p>` },
+      { h: "VAT follows the asset for years", html: `<p>In many VAT countries, input tax on capital goods is adjusted if the asset's taxable use changes during an <b>adjustment period</b> (often 5 years, up to 10–20 for buildings). Brazil spreads ICMS credits on assets over 48 months. India requires a payment when an asset is sold after input credit was claimed.</p>` },
+      { h: "Disposal", html: `<p>Selling an asset is usually a taxable supply, so charge VAT/GST. The tax gain or loss uses the <b>tax</b> written-down value, which differs from the book value.</p>` }
+    ],
+    takeaways: ["Keep parallel depreciation books.", "Capital goods VAT can be adjusted for years.", "Disposals are taxable supplies, with tax gain/loss on tax value."],
+    quiz: [
+      { q: "Why do companies keep more than one depreciation book?", options: ["For backup", "Tax rules differ from accounting rules", "Banks require it", "To use more servers"], answer: 1, explain: "Tax depreciation methods and lives often differ from book depreciation." },
+      { q: "What is a capital goods VAT adjustment?", options: ["A discount", "Correcting input VAT on an asset when its taxable use changes during the adjustment period", "Import duty", "A customs fee"], answer: 1, explain: "Input VAT recovery on long-lived assets is reviewed over several years." }
+    ]
+  },
+  {
+    id: "flow-treasury", track: "flows", icon: "🏦", minutes: 5,
+    title: "Treasury & banking: local payment formats and FX",
+    summary: "Bank account formats, payment files, statements, verification and tax exchange rates.",
+    sections: [
+      { h: "Banking is local", html: `<ul>
+        <li><b>Account formats</b>: IBAN (Europe, Middle East), ABA routing (US), sort code (UK), BSB (Australia), IFSC (India), CLABE (Mexico)</li>
+        <li><b>Payment schemes</b>: SEPA, ACH/NACHA, Bacs/Faster Payments, UPI, Pix, SPEI, NPP</li>
+        <li><b>Formats</b>: ISO 20022 (pain.001 payments, camt.053 statements) is spreading worldwide, alongside national formats (CNAB in Brazil, ABA files in Australia, Zengin in Japan)</li></ul>` },
+      { h: "Controls on outgoing payments", html: `<p>Verify payees (confirmation-of-payee, Poland's VAT white list), screen for sanctions, withhold taxes before paying, and follow split-payment and foreign-remittance rules (India's Form 15CA/15CB).</p>` },
+      { h: "Exchange rates for tax", html: `<p>VAT on foreign-currency invoices must often be converted using a <b>prescribed rate</b>, for example Poland's NBP rate from the day before the tax point, or Mexico's official Banxico rate. Store the rate source and date with each document.</p>` }
+    ],
+    takeaways: ["Account and payment formats are country-specific; ISO 20022 is the common direction.", "Verify payees and screen sanctions before paying.", "Tax exchange rates are often prescribed. Store source and date."],
+    quiz: [
+      { q: "Which ISO 20022 message is a bank statement?", options: ["pain.001", "camt.053", "MT103", "NACHA"], answer: 1, explain: "camt.053 is the end-of-day statement; pain.001 is a payment initiation." },
+      { q: "Which country's instant payment system is Pix?", options: ["India", "Brazil", "Mexico", "UK"], answer: 1, explain: "Pix is Brazil's instant payment system run by the central bank." }
+    ]
   }
 ];
 
@@ -390,5 +470,18 @@ window.GLOSSARY = [
   { term: "Incoterms", def: "International trade terms (e.g. EXW, DAP, DDP) defining who handles transport, risk, import duties and taxes." },
   { term: "Proof of export", def: "Evidence that goods left the country, needed to justify zero-rating an export." },
   { term: "Delivery note", def: "A document accompanying goods in transit. In some countries it is a regulated tax document." },
+  { term: "Gross-to-net", def: "The payroll calculation from gross pay to net pay, deducting income tax and social security contributions." },
+  { term: "PAYE / RTI", def: "UK Pay As You Earn withholding, reported to HMRC in Real Time Information submissions on or before each payday." },
+  { term: "Single Touch Payroll", def: "Australia's system for reporting payroll data to the ATO with every pay run." },
+  { term: "eSocial", def: "Brazil's unified digital system for reporting employment, payroll and social security events." },
+  { term: "Fiscalization", def: "Legal requirements for certified cash registers or POS software that sign or report consumer transactions to the tax authority." },
+  { term: "TSE", def: "Technical security device that cryptographically signs every cash register transaction in Germany (KassenSichV)." },
+  { term: "Z-report", def: "A non-resettable end-of-day cash register report with totals per tax rate." },
+  { term: "Tax depreciation", def: "Depreciation computed under tax law, often different from accounting depreciation in rates, methods and timing." },
+  { term: "Capital goods scheme", def: "Rules that adjust input VAT on long-lived assets when their taxable use changes during an adjustment period." },
+  { term: "ISO 20022", def: "A global standard for financial messages, e.g. pain.001 (payment initiation) and camt.053 (bank statement)." },
+  { term: "SEPA", def: "Single Euro Payments Area: harmonised euro credit transfers and direct debits across 36 European countries." },
+  { term: "IBAN", def: "International Bank Account Number: a standard account format with country code and check digits." },
+  { term: "Confirmation of payee", def: "A check that the account name matches the intended recipient before a payment is sent." },
   { term: "Credit note", def: "A document that reduces or cancels a previously issued invoice." }
 ];

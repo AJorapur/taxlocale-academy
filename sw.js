@@ -3,7 +3,7 @@
  * Offline: serve the cached copy.
  * Bump VERSION whenever the file list changes.
  */
-const VERSION = "taxlocale-v5";
+const VERSION = "taxlocale-v6";
 const FILES = [
   "./", "./index.html", "./manifest.webmanifest", "./css/styles.css",
   "./js/app.js", "./js/data/countries.js", "./js/data/lessons.js", "./js/data/flows.js",

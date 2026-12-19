@@ -819,7 +819,10 @@
     "CFOP": ["country", "BR"], "NCM": ["country", "BR"], "DIFAL": ["country", "BR"],
     "Order to cash (O2C)": ["flows"], "Procure to pay (P2P)": ["flows"], "Record to report (R2R)": ["flows"], "Three-way match": ["flows"],
     "Goods receipt": ["flows"], "Landed cost": ["flows"], "Incoterms": ["flows"], "Proof of export": ["flows"], "Delivery note": ["flows"],
-    "ISO 4217": ["loc"], "CLDR": ["loc"]
+    "ISO 4217": ["loc"], "CLDR": ["loc"],
+    "Gross-to-net": ["flows"], "PAYE / RTI": ["country", "GB"], "Single Touch Payroll": ["country", "AU"], "eSocial": ["country", "BR"],
+    "Fiscalization": ["flows"], "TSE": ["country", "DE"], "Z-report": ["flows"], "Tax depreciation": ["flows"], "Capital goods scheme": ["basics"],
+    "ISO 20022": ["loc"], "SEPA": ["country", "EU"], "IBAN": ["loc"], "Confirmation of payee": ["flows"]
   };
   function gInfo(g) {
     const [cat = "basics", cc] = GMETA[g.term] || [];

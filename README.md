@@ -16,7 +16,7 @@ python3 -m http.server 8765   # then open http://localhost:8765
 - **US deep dive**: economic nexus checker, rate stacking, sourcing, product taxability, use tax
 - **Canada deep dive**: GST/HST/PST/QST by province, recoverability calculator, place of supply
 - **Brazil deep dive**: ICMS/PIS/COFINS/ISS, por dentro vs por fora, NCM/CFOP/CST, CBS/IBS transition simulator 2026–2033
-- **Business flows**: order to cash, procure to pay, inventory & logistics, record to report, with tax touchpoints per step, country specifics, scenario exercises and 4 lessons
+- **Business flows**: order to cash, procure to pay, inventory & logistics, record to report, hire to retire (payroll), retail & POS fiscalization, acquire to retire (fixed assets), treasury & banking, with tax touchpoints per step, country specifics, 16 scenario exercises and 8 lessons
 - **Compare**: side-by-side table for up to 5 countries
 - **Mandate timeline**: upcoming e-invoicing milestones, positioned against today's date
 - **Dev labs**: rounding lab (per-line vs per-invoice, rounding modes, tax-inclusive), format lab, tax ID checker (regex + ABN/CNPJ checksums)
